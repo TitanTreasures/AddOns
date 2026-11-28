@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Forever Quest Tint
+## Notes: Tints the quest window teal and marks quest names for quests that were not in original Classic.
+## Author: xanastar
+## Version: 0.7.6
+## IconTexture: Interface\AddOns\ForeverQuestTint\Media\ForeverLogo
+## SavedVariables: ForeverQuestTintDB
+## OptionalDeps: DialogueUI, Immersion, Storyline, Lorewalker, Questie, ClassicUIForever, EllesmereUI, EllesmereUIQuestTracker, Pretty-Wide-Quest-Log, ForeverDungeonJournal
+
+VanillaQuests.lua
+ForeverQuestTint.lua
+Options.lua

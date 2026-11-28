@@ -1,0 +1,24 @@
+##- WorldPVP ----------------------------------------------------------
+## Interface: 16001
+## Title: |cffffffffWorld|cffffa012PVP |cffffffff无限版
+## Author: Original weizpvp authors: Weiz & Meso, Classic Special Edition by Sanmiao三喵
+## Author-zhCN: 原weizpvp插件作者：Weiz & Meso，无限服特别版WorldPVP：三喵
+## Author-zhTW: 原weizpvp插件作者：Weiz & Meso，永恒服特別版WorldPVP：三喵
+##--------------------------------------------------------------------
+## Version: F7
+## Notes: A world pvp addon based on weizpvp, this is a special optimized edition for classic WOW. Detect enemies, target crosshair, KOS, invite helper, etc.
+## Notes-zhCN: 基于weizPVP的世界PVP多功能插件，无限服特别版：侦测敌对玩家，目标姓名版标记，KOS，组队助手等。
+## Notes-zhTW: 基於weizPVP的世界PVP多功能插件，永恒服特別版：偵測敵對玩家，目標姓名版標記，KOS，組隊助手等。
+##--------------------------------------------------------------------
+## OptionalDeps: Ace3, LibSharedMedia-3.0, LibDDI-1.0, LibDBIcon-1.0, LibDataBroker-1.1, LibRangeCheck-3.0
+## SavedVariables: _WorldPVP_chardb, _WorldPVP_globaldb, WorldPVPRadarDB
+## SavedVariablesPerCharacter: _WorldPVP_chardb_char
+##--------------------------------------------------------------------
+## IconTexture: Interface\AddOns\WorldPVP\Media\WorldPVP_minimap.tga
+##--------------------------------------------------------------------
+## DefaultState: enabled
+## LoadOnDemand: 0
+
+## Category: 三喵 Sanmiao
+
+Load.xml

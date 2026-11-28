@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: EasyMarks Forever
+## Notes: Raid and world marker wheels with secure combat keybindings.
+## Author: Hammerdance
+## Version: 0.1.11-rc1
+## SavedVariables: EasyMarksForeverDB
+## IconTexture: Interface\TargetingFrame\UI-RaidTargetingIcon_8
+
+EasyMarksForever.lua

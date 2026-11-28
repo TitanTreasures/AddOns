@@ -1,0 +1,37 @@
+## Interface: 16001
+## Title: WaylaidCost
+## Notes: Compare Waylaid Crate filling, Forged Delivery Receipts and optional Craftsman's Writ costs in WoW Forever.
+## Author: Shakam
+## Version: 1.0.5
+## IconTexture: Interface\AddOns\WaylaidCost\Assets\Icon
+## Category-enUS: Auctions
+## X-Category: Auction/Economy
+## X-Game-Version: WoW Forever 1.60.1
+## AddonCompartmentFunc: WaylaidCost_CompartmentOnClick
+## AddonCompartmentFuncOnEnter: WaylaidCost_CompartmentOnEnter
+## AddonCompartmentFuncOnLeave: WaylaidCost_CompartmentOnLeave
+## SavedVariables: WaylaidCostDB
+## OptionalDeps: Auctionator
+Data.lua
+WritData.lua
+Locale.lua
+Locales/deDE.lua
+Locales/esES.lua
+Locales/frFR.lua
+Locales/ruRU.lua
+Locales/itIT.lua
+Locales/ptBR.lua
+Locales/koKR.lua
+Locales/zhCN.lua
+Locales/zhTW.lua
+Orders.lua
+Pricing.lua
+Inventory.lua
+Scan.lua
+Progress.lua
+Receipts.lua
+UI.lua
+Tooltip.lua
+Professions.lua
+Launcher.lua
+WaylaidCost.lua

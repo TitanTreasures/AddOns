@@ -1,0 +1,35 @@
+## Interface: 16001
+## Title: Stats Trimmer
+## Notes: Rewrites verbose stat lines in item tooltips into compact ones.
+## Author: Albert-RC
+## Version: 0.7.1
+## X-License: MIT
+## IconTexture: Interface\Icons\inv_magicalfishpet
+## SavedVariables: StatsTrimmerDB
+## Category: User Interface
+## Category-deDE: Benutzerinterface
+## Category-esES: Interfaz de usuario
+## Category-esMX: Interfaz de usuario
+## Category-frFR: Interface utilisateur
+## Category-itIT: Interfaccia utente
+## Category-koKR: 사용자 인터페이스
+## Category-ptBR: Interface do usuário
+## Category-ruRU: Интерфейс пользователя
+## Category-zhCN: 用户界面
+## Category-zhTW: 使用者介面
+
+Util.lua
+Config.lua
+Locales.lua
+FoodData.lua
+AlchemyData.lua
+MiscData.lua
+Rules.lua
+ConsumableRules.lua
+Localization.lua
+Tooltip.lua
+ClassPalette.lua
+OptionsWindow.lua
+MinimapButton.lua
+SettingsCategory.lua
+Core.lua

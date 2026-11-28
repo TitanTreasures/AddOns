@@ -1,0 +1,9 @@
+<Bindings>
+    <!-- Options > Keybindings > AddOns, and the key button on our Options > AddOns page (Options.lua). -->
+    <Binding name="FOREVERLEVELINGBIS_TOGGLE" header="FOREVERLEVELINGBIS" category="ADDONS">
+        SlashCmdList.FOREVERLEVELINGBIS("")
+    </Binding>
+    <Binding name="FOREVERLEVELINGBIS_WISHLIST" category="ADDONS">
+        ForeverLevelingBiS_ToggleWishList()
+    </Binding>
+</Bindings>

@@ -1,0 +1,214 @@
+0.1.11-rc1 -- October 29, 2026
+
+Pre-launch audit against the latest available Forever UI source: 1.60.1
+build 70532, commit ca8368f2f2380cbe696854f7f2646387c278a61b.
+
+Hardened focus/parent/unit lookups for forbidden frames, secret unit fields,
+failed mouse queries and unavailable nameplate lists. Unrelated overlays plus
+WorldFrame cannot open a wheel from stale mouseover. Ordinary combat mouse
+input exits before inspecting other addons' frames. Secret diagnostic flags
+are reported as unknown rather than formatted or used in a condition.
+
+Deferred protected setup when loaded during combat, initialized once combat
+ends, and kept readiness/status messages available. Reset click pairs on combat
+entry. Invalid/non-finite saved settings recover to defaults; valid values
+are clamped. Added explicit zero-size current-target binding button.
+
+World-marker availability respects the client's enabled-system flag. Failed
+solo placement explains the party/raid requirement. The /emf command now
+requires a target and positions the wheel at the cursor. Scale/speed changes
+close all wheels outside combat. Centralized the displayed version.
+
+161 simulated functional checks pass, plus 164 checks using Blizzard's actual
+Lua action dispatcher with mocked engine APIs. Combat reload, saved-setting,
+startup-failure, missing-API and disabled-world-system variants pass.
+Included external-runtime regression source in Dev/, updated usage docs, and
+added LAUNCH-AUDIT.md. No new combat model/nameplate double-click route is
+claimed; existing combat bindings/default target portrait remain the routes.
+Native launch-client input, permissions, textures and taint still need testing.
+
+0.1.10-beta -- October 2, 2026
+
+Added an outside-combat selected-target double-click fallback when GUIDs
+are restricted or missing. World/model/nameplate input and the target frame
+open the existing native current-target wheel using timing and cursor distance.
+It never compares or decodes a secret GUID or UnitIsUnit result. Target-change
+events invalidate pending restricted click pairs. Selecting an icon marks the
+current target, whose portrait is displayed; changes after opening deliberately
+follow the same current-target behavior as the existing combat wheel.
+
+Single/slow/drag clicks, unrelated UI, non-target unit frames, absent targets,
+Ctrl mode changes and combat boundaries cannot form a restricted click pair.
+The fallback closes on idle timeout or target loss outside combat; after combat
+starts it leaves protected visibility changes to secure inputs. Existing
+GUID-validated input resumes when identity is readable. Existing world-marker
+behavior, art, keybindings and target-portrait combat opening are retained.
+
+138 simulated runtime checks, 7 startup failure recovery checks, and 17
+missing-world-API checks pass. Native dungeon fallback verification is still
+required. The user confirmed 0.1.9 world placement works when in a party.
+
+0.1.9-beta -- October 2, 2026
+
+Removed repeated EASYMARKSFOREVER headers from the second and third binding
+entries, correcting the duplicate binding-header warning.
+
+Added wildcard modifier attributes for left-click marker actions. Ctrl may
+remain held after opening the world wheel; Shift and Alt are accepted too.
+Right-click still closes without marking. The mouseover target binding also
+accepts modifiers; cursor-wheel identity validation disables both attributes
+when the original unit changed.
+
+World-icon PostClick only observes the result. If SpellIsTargeting is false,
+it reports a direct /wm test rather than retrying the protected action from
+ordinary Lua. /emf status now includes marker-system, group/raid, leader,
+assistant and placement state. Native actions checked against the Forever
+source branch, which includes worldmarker set/clear handlers.
+
+112 simulated runtime checks, 7 startup recovery checks, and 17 missing-API
+checks pass. User confirmed 0.1.8 world opening and hover, but reported no
+reticle; the 0.1.9 placement fix still needs native client confirmation.
+
+0.1.8-beta -- October 2, 2026
+
+Added a separate transparent world-marker wheel, using the same smooth raid
+icon hover animation and clockwise order. CTRL+double-left-click in the world
+view opens it outside combat, including on empty ground without any unit.
+Ordinary UI clicks, slow clicks, cursor drags, mixed-modifier click pairs,
+wheel clicks and active placement-reticle clicks do not start the gesture.
+
+Choosing an icon invokes Blizzard's secure worldmarker set action and closes
+the wheel. The player then clicks the ground with the native placement reticle.
+World IDs are correctly mapped to unit-style icon artwork: star=5, circle=6,
+diamond=3, triangle=2, moon=7, square=1, cross=4, skull=8.
+The center X uses worldmarker clear without an index to clear all ground marks.
+Right-click remains cancel/close. World selection never uses unit marking.
+
+Added the unassigned 'Toggle world marker wheel (works in combat)' binding.
+It securely opens at the cursor without a target; CTRL+double-click combat
+opening remains unsupported. Added /emf world for outside-combat opening.
+World-marker API absence disables this feature while preserving unit marking.
+World, cursor and target wheels are mutually exclusive. Settings, scale,
+hide/reset and startup recovery include the new wheel.
+
+99 simulated runtime checks, 7 startup recovery checks and 17 missing-world-
+API checks pass. Actual Forever world placement and combat binding require
+in-game testing. No protected pass-through overlay was reintroduced.
+
+0.1.7-beta -- October 2, 2026
+
+User's native input check confirms all tested protected frame types refuse
+click propagation on Forever 1.60.1 build 70170. Removed the failed world
+listener, its startup error and its state driver. Plain model/nameplate
+combat double-click support remains unresolved.
+
+Added the unassigned 'Target mouseover and open wheel (works in combat)'
+binding. A native SecureActionButton targets mouseover, then a secure
+post-handler opens the wheel at the cursor. Empty mouseover, disabled addon,
+and non-left action input stop before targeting or opening. Release activation
+is explicit, independent of the global action-bar key-down option. No existing
+binding is replaced. The combat wheel still marks current target at selection.
+
+The confirmed default portrait combat double-click and current-target toggle
+binding remain. Existing wheel artwork and outside-combat detection are kept.
+/emf status reports the new binding; /emf world explains its retirement.
+
+63 simulated runtime checks and 7 initialization recovery checks pass.
+The new mouseover binding requires native Forever client testing.
+
+0.1.6-diagnostic -- October 2, 2026
+
+Inspected the supplied SimpleRaidTargetIcons 2.2.7-Classic source. Its ordinary
+Frame overlay, GetTime double-click detection and direct SetRaidTarget call
+rely on a different marking API restriction from Forever.
+
+Added /emf inputcheck: six hidden one-pixel Frame/Button probes compare native
+propagation capabilities and double-click script support. Probes stay hidden,
+are reused, and never register events or state drivers. Combat invocation is
+refused before any protected change. Existing gameplay handling is retained.
+
+Corrected help and startup text: combat model/nameplate opening failed on the
+user's Forever client in 0.1.5; this update does not claim to fix it. The
+confirmed default target portrait combat path and secure marker buttons remain.
+
+0.1.5-beta -- October 2, 2026
+
+Added a transparent protected world-view double-click listener for combat
+model and nameplate opening. All frames, secure wrappers, mouse propagation
+and camera-button pass-through are prepared outside combat. A secure state
+driver shows the listener only in combat. No live nameplates are reparented
+or dynamically covered with new protected buttons.
+
+The native double-click wrapper requires a mouseover unit and current target,
+then opens the existing secure combat wheel at the cursor. Portrait opening,
+keybinding, raidtarget actions, wheel appearance and hover animation remain.
+The combat wheel continues to mark CURRENT TARGET at selection time.
+
+Propagation refusal keeps the listener hidden and preserves the working
+portrait/keybinding path. /emf status reports listener setup; /emf world off
+can disable just the combat world listener outside combat.
+
+62 local simulated runtime checks, 5 startup recovery checks, and 8 refused-
+propagation fallback checks passed. These do not simulate the client's native
+mouse routing. In-game model/nameplate double-click, targeting, mouseover
+outlines and camera drag behavior remain to be verified.
+The user confirmed 0.1.4 portrait combat opening works in Forever.
+
+0.1.4-beta -- October 2, 2026
+
+Added secure native double-click opening on the default Blizzard target
+frame/portrait during combat. Preserves the original target-frame handler.
+The combat wheel opens at the cursor, using the restricted frame API's
+$cursor anchor; the keybinding now uses this cursor position too.
+Wheel frames are clamped to the screen. Delayed unit-frame loading retries
+outside combat; hook availability is reported by /emf status.
+
+Models and nameplates remain outside-combat-only double-click surfaces.
+Custom unit frames should use the combat keybinding fallback.
+45 local runtime checks and 5 startup recovery checks passed.
+New combat paths still require actual in-game verification.
+
+0.1.3-beta -- October 2, 2026
+
+Fixed login warning: Bindings.xml:2 Unrecognized XML: Binding.
+Removed Bindings.xml from the TOC list of ordinary UI files. The file
+is still bundled at the addon root for the automatic keybinding loader.
+The only Lua change is the version shown by /emf status.
+Wheel artwork, animation and marking behavior are identical to 0.1.2,
+which the user confirmed working in-game.
+
+0.1.2-beta -- October 2, 2026
+
+Visual update based on the user's EasyMarks screenshots:
+- Transparent floating wheel; removed black panel, labels, tooltips, and X.
+- Clicked mob portrait in the center with an original gold rim texture.
+- Matching icon order: star at top, clockwise through circle, diamond,
+  triangle, moon, square, cross, and skull.
+- Raid icons ease from 24 pixels to 48 on hover, and back on mouse leave.
+- Only artwork enlarges; secure click areas and marking actions retain
+  their setup. Right-click and the toggle key still close the wheel.
+- Clicking the central portrait removes the selected unit's marker.
+
+The user confirmed 0.1.1 marking functionality was working in Forever.
+37 local runtime checks and 5 recovery checks passed for this visual update.
+
+0.1.1-beta -- October 2, 2026
+
+Fixed a startup failure in the original beta's secure script wrapper:
+- SecureHandlerWrapScript requires a string pre-handler; nil is invalid.
+- The pre-handler must return a message to enable the post-handler.
+  The new pre-handler returns nil, true; selection can then close the wheel.
+
+The old startup failed after drawing the first skull, leaving a half-built
+black panel and never registering the double-click listener.
+
+Added an X close button and /emf hide.
+Wheel frames are hidden immediately when created.
+Startup failures are caught, unfinished panels hidden, and errors reported
+in chat and /emf status.
+
+Improved the local mock to enforce Blizzard's wrapper argument validation
+and post-handler message gating. The revised mock reproduced the old
+"Invalid pre-handler body" failure before the fix.
+The updated code passed 34 normal runtime checks and 5 initialization
+recovery checks. Actual Forever client testing is still required.

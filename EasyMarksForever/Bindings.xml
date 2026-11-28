@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="CLICK EasyMarksForeverToggle:LeftButton" header="EASYMARKSFOREVER" />
+    <Binding name="CLICK EasyMarksForeverMouseover:LeftButton" />
+    <Binding name="CLICK EasyMarksForeverWorldToggle:LeftButton" />
+</Bindings>

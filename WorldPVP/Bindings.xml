@@ -1,0 +1,11 @@
+<Bindings>
+	<Binding name="WorldPVPTOGGLE" header="WorldPVP" Category="ADDONS">
+		WorldPVP_ToggleWindows()
+	</Binding>
+	<Binding name="WorldPVPCLEARPLAYERLIST" Category="ADDONS">
+		WorldPVP_ClearListData()
+	</Binding>
+	<Binding name="WorldPVPTOGGLECROSSHAIR" Category="ADDONS">
+		WorldPVP_ToggleCrosshair()
+	</Binding>
+</Bindings>

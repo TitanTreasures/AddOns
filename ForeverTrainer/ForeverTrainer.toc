@@ -1,0 +1,44 @@
+## Interface: 16001
+## Title: ForeverTrainer
+## Notes: Every class spell, the level it unlocks at and its cost, without visiting a trainer. /ft
+## Author: Loic Dupong
+## Version: 1.1.0
+## SavedVariables: ForeverTrainerDB
+## AddonCompartmentFunc: ForeverTrainer_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: ForeverTrainer_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: ForeverTrainer_OnAddonCompartmentLeave
+## X-License: MIT
+## X-Credits: Class spell data from What's Training by Sveng (MIT)
+## X-Category: Miscellaneous
+
+Core/Namespace.lua
+Core/Debug.lua
+Core/Defaults.lua
+Core/Format.lua
+Core/Database.lua
+Data/Classes.lua
+Data/Classes/Druid.lua
+Data/Classes/Hunter.lua
+Data/Classes/Mage.lua
+Data/Classes/Paladin.lua
+Data/Classes/Priest.lua
+Data/Classes/Rogue.lua
+Data/Classes/Shaman.lua
+Data/Classes/Warlock.lua
+Data/Classes/Warrior.lua
+Core/Planner.lua
+Compatibility/API.lua
+Compatibility/Safety.lua
+Compatibility/SpellAPI.lua
+Compatibility/SpellBook.lua
+Core/ModuleManager.lua
+Localization/enUS.lua
+Localization/frFR.lua
+UI/PlannerFrame.lua
+Modules/Planner.lua
+Modules/LevelUp.lua
+Modules/SpellBookTab.lua
+Core/Probe.lua
+Modules/Slash.lua
+Options/Options.lua
+Core/Events.lua

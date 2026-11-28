@@ -1,0 +1,23 @@
+EasyMarks Forever 0.1.11-rc1 -- October 29, 2026
+
+PASS: 161 full mock runtime checks.
+PASS: 164 actual Blizzard Lua-dispatcher + mock-engine checks.
+PASS: combat startup (165), invalid saved settings (164), startup failure (7),
+missing world APIs (17), disabled world system (17), and native Lua dispatcher
+with combat startup (168).
+
+The existing marking, world-ID mapping, hover artwork, right-click handling,
+identity validation, selected-target fallback, modifiers, native action order,
+combat bindings, UI exclusion and settings checks are included. New checks
+cover failed/secret mouse queries, opaque/forbidden frames, unreadable parents,
+secret unit fields with readable alternatives, unavailable nameplate lists,
+secret diagnostics, solo world placement, targetless slash input, zone changes,
+combat-entry cache reset and replacement default target frames.
+
+The pinned Blizzard action dispatcher also checks explicit release activation,
+idempotent marking and a lost target. Its frames/C APIs/security context are
+mocked; it does not prove hardware dispatch, permission checks or taint behavior.
+
+See LAUNCH-AUDIT.md for the exact available build/commit, source references,
+remaining limitations and native smoke test. Dev/Verification.lua contains the
+external-runtime regression suite, omitted from the game's TOC load list.

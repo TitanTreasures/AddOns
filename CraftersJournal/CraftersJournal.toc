@@ -1,0 +1,80 @@
+## Interface: 16001
+## Title: Crafter's Journal
+## Notes: The cheapest way to level every profession and your full recipe collection, with where to get each recipe.
+## Notes-esES: La forma más barata de subir cada profesión y tu colección de recetas, con dónde conseguir cada una.
+## Notes-ruRU: Самый дешёвый способ прокачать каждую профессию и собрать все рецепты, с указанием, где взять каждый.
+## Author: Bruno
+## Version: 0.73.0
+## Category: Professions
+## SavedVariables: CraftersJournalDB
+## IconTexture: Interface\Icons\Trade_BlackSmithing
+## X-Curse-Project-ID: 1752523
+## AddonCompartmentFunc: CraftersJournal_OnAddonCompartmentClick
+## OptionalDeps: Auctionator, QuestieDB, Questie, TomTom, ShortestPathForever
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
+Data\Leatherworking.lua
+Data\Enchanting.lua
+Data\Tailoring.lua
+Data\Blacksmithing.lua
+Data\Alchemy.lua
+Data\Engineering.lua
+Data\Cooking.lua
+Data\FirstAid.lua
+Data\Mining.lua
+Data\Sources.lua
+Data\MatVendors.lua
+Data\Crates.lua
+Data\Names_esES.lua
+Data\Names_deDE.lua
+Data\Names_frFR.lua
+Data\Names_ruRU.lua
+
+Locale.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\ruRU.lua
+
+Core.lua
+Keys.lua
+Jobs.lua
+History.lua
+Market.lua
+Waypoints.lua
+Scanner.lua
+Planner.lua
+Ledger.lua
+Earn.lua
+Favor.lua
+Shopping.lua
+Collection.lua
+PriceHistory.lua
+Invest.lua
+UI.lua
+ProfessionUI.lua
+HomeUI.lua
+HeaderUI.lua
+AuctionUI.lua
+EarnUI.lua
+ShoppingUI.lua
+Disenchant.lua
+InventoryUI.lua
+FavorUI.lua
+InvestUI.lua
+Calculator.lua
+CalculatorUI.lua
+CollectionUI.lua
+PatternsUI.lua
+VendorUI.lua
+AuctionSellUI.lua
+CraftWindowUI.lua
+TabsOptionsUI.lua
+Options.lua
+WhatsNew.lua
+Assistant.lua
+Data\Mailboxes.lua
