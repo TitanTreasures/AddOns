@@ -1,7 +1,0 @@
-
-EasyMarksForeverDB = {
-["scale"] = 1,
-["enabled"] = true,
-["timeout"] = 5,
-["interval"] = 0.35,
-}

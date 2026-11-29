@@ -1,0 +1,44 @@
+## Interface: 120105, 50504, 20506, 16001, 11509
+## Title: |cff00fe00TradeSkillMaster|r
+## IconTexture: Interface\Addons\TradeSkillMaster\Media\Logo
+## Category-enUS: Auctions
+## Category-deDE: Auktionen
+## Category-esES: Subastas
+## Category-esMX: Subastas
+## Category-frFR: Ventes
+## Category-itIT: Aste
+## Category-koKR: 경매
+## Category-ptBR: Leilões
+## Category-ruRU: Лоты
+## Category-zhCN: 拍卖
+## Category-zhTW: 拍賣
+## Notes: Auction house and gold making addon.
+## Author: TradeSkillMaster Team
+## Version: v4.15.10
+## SavedVariables: TradeSkillMasterDB, TSMItemInfoDB
+## OptionalDeps: ArkInventory, Auc-Advanced, Auctionator, OribosExchange, AuctionDB, CanIMogIt
+## X-Embeds: Ace3, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate, LibSerialize, LibAHTab
+
+# LibTSMClass
+LibTSMClass\LibTSMClass.lua
+
+# Embedded Libraries
+EmbeddedLibs\EmbeddedLibs.xml
+
+# TSM Code
+LibBonusId\LibBonusId.xml
+LibTSMCore\LibTSMCore.xml
+LibTSMDev\LibTSMDev.xml
+LibTSMUtil\LibTSMUtil.xml
+LibTSMData\LibTSMData.xml
+LibTSMReactive\LibTSMReactive.xml
+LibTSMDatabase\LibTSMDatabase.xml
+LibTSMTypes\LibTSMTypes.xml
+LibTSMSystem\LibTSMSystem.xml
+LibTSMWoW\LibTSMWoW.xml
+LibTSMService\LibTSMService.xml
+Locale\Locale.xml
+LibTSMUI\LibTSMUI.xml
+LibTSMApp\LibTSMApp.xml
+LibTSMDebug\LibTSMDebug.xml
+App\App.xml

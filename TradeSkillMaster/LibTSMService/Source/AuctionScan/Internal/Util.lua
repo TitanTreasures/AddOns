@@ -1,0 +1,40 @@
+-- ------------------------------------------------------------------------------ --
+--                                TradeSkillMaster                                --
+--                          https://tradeskillmaster.com                          --
+--    All Rights Reserved - Detailed license information included with addon.     --
+-- ------------------------------------------------------------------------------ --
+
+local LibTSMService = select(2, ...).LibTSMService
+local Util = LibTSMService:InitInternal("AuctionScan.Util")
+local ItemInfo = LibTSMService:Include("Item.ItemInfo")
+local private = {
+	hasItemInfo = {},
+}
+
+
+
+-- ============================================================================
+-- Module Functions
+-- ============================================================================
+
+---Returns whether or not sufficient item info is available for an item.
+---@param itemString string The item string
+---@return boolean hasInfo
+---@return boolean fetchedInfo
+function Util.HasItemInfo(itemString)
+	if private.hasItemInfo[itemString] then
+		return true, false
+	end
+	local itemName = ItemInfo.GetName(itemString)
+	local itemLevel = ItemInfo.GetItemLevel(itemString)
+	local quality = ItemInfo.GetQuality(itemString)
+	local minLevel = ItemInfo.GetMinLevel(itemString)
+	local hasIsCommodity = (LibTSMService.IsVanillaClassic() or LibTSMService.IsBCClassic()) or ItemInfo.IsCommodity(itemString) ~= nil
+	local hasCanHaveVariations = ItemInfo.CanHaveVariations(itemString) ~= nil
+	if itemName and itemLevel and quality and minLevel and hasIsCommodity and hasCanHaveVariations then
+		private.hasItemInfo[itemString] = true
+		return true, false
+	else
+		return false, ItemInfo.FetchInfo(itemString)
+	end
+end

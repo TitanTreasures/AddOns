@@ -1,0 +1,120 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+..\FrameXML\UI.xsd">
+    <Script file="Source\Core.lua" />
+
+    <Script file="Source\Tooltip\Tooltip.lua" />
+
+    <Script file="Source\Components\Internal\ComponentRegistry.lua" />
+    <Script file="Source\Components\UIElements.lua" />
+
+    <Script file="Source\Util\UISettings.lua" />
+    <Script file="Source\Util\UIUtils.lua" />
+    <Script file="Source\Util\WidgetsDebug.lua" />
+    <Script file="Source\Util\Widgets.lua" />
+    <Script file="Source\Util\Rectangle.lua" />
+    <Script file="Source\Util\Scrollbar.lua" />
+    <Script file="Source\Util\ItemLinked.lua" />
+    <Script file="Source\Util\Errors.lua" />
+    <Script file="Source\Util\DragContext.lua" />
+    <Script file="Source\Util\NineSlice.lua" />
+    <Script file="Source\Util\CustomStringFormat.lua" />
+    <Script file="Source\Util\MenuDialogData.lua" />
+    <Script file="Source\Util\ColorPicker.lua" />
+
+    <Script file="Source\Components\Core\Element.lua" />
+    <Script file="Source\Components\Core\Spacer.lua" />
+
+    <Script file="Source\Components\Display\Text.lua" />
+    <Script file="Source\Components\Display\BaseTexture.lua" />
+    <Script file="Source\Components\Display\HorizontalLine.lua" />
+    <Script file="Source\Components\Display\Graph.lua" />
+    <Script file="Source\Components\Display\ProgressBar.lua" />
+
+    <Script file="Source\Components\Controls\BaseButton.lua" />
+    <Script file="Source\Components\Controls\ActionButton.lua" />
+    <Script file="Source\Components\Controls\SecureMacroActionButton.lua" />
+    <Script file="Source\Components\Controls\SecureSpellButton.lua" />
+    <Script file="Source\Components\Controls\SecureSpellActionButton.lua" />
+    <Script file="Source\Components\Controls\BackButton.lua" />
+    <Script file="Source\Components\Controls\SwitchButton.lua" />
+    <Script file="Source\Components\Controls\Checkbox.lua" />
+    <Script file="Source\Components\Controls\EditableText.lua" />
+    <Script file="Source\Components\Controls\RangeInput.lua" />
+    <Script file="Source\Components\Controls\SyntaxInput.lua" />
+    <Script file="Source\Components\Controls\ItemIconButton.lua" />
+    <Script file="Source\Components\Controls\BaseInput.lua" />
+    <Script file="Source\Components\Controls\NumberInput.lua" />
+    <Script file="Source\Components\Controls\Input.lua" />
+    <Script file="Source\Components\Controls\MultiLineInput.lua" />
+    <Script file="Source\Components\Controls\CustomStringSingleLineInput.lua" />
+    <Script file="Source\Components\Controls\FlashingNavButton.lua" />
+    <Script file="Source\Components\Controls\TabGroupButton.lua" />
+
+    <Script file="Source\Components\Containers\Container.lua" />
+    <Script file="Source\Components\Containers\ViewContainer.lua" />
+    <Script file="Source\Components\Containers\BaseFrame.lua" />
+    <Script file="Source\Components\Containers\BaseTabGroup.lua" />
+    <Script file="Source\Components\Containers\SegmentedTabGroup.lua" />
+    <Script file="Source\Components\Containers\BaseScrollFrame.lua" />
+    <Script file="Source\Components\Containers\CollapsibleContainer.lua" />
+    <Script file="Source\Components\Containers\DividedContainer.lua" />
+    <Script file="Source\Components\Containers\ListContainer.lua" />
+
+    <Script file="Source\Components\Controls\ToggleYesNo.lua" />
+
+    <Script file="Source\Components\List\ListRow.lua" />
+    <Script file="Source\Components\List\List.lua" />
+    <Script file="Source\Components\List\StaticList.lua" />
+    <Script file="Source\Components\List\SelectionList.lua" />
+    <Script file="Source\Components\List\ItemList.lua" />
+    <Script file="Source\Components\List\SearchList.lua" />
+    <Script file="Source\Components\List\SimpleItemList.lua" />
+    <Script file="Source\Components\List\ScrollTable.lua" />
+
+    <Script file="Source\Components\Controls\ComboBox.lua" />
+
+    <Script file="Source\Components\Dialog\DialogFrame.lua" />
+    <Script file="Source\Components\Dialog\CustomStringDialog.lua" />
+    <Script file="Source\Components\Dialog\MenuDialogList.lua" />
+    <Script file="Source\Components\Dialog\MenuDialog.lua" />
+    <Script file="Source\Components\Dialog\FilterMenuDialog.lua" />
+
+    <Script file="Source\Group\GroupTree.lua" />
+    <Script file="Source\Group\SelectionGroupTree.lua" />
+    <Script file="Source\Group\ApplicationGroupTree.lua" />
+    <Script file="Source\Group\GroupSelector.lua" />
+    <Script file="Source\Group\ApplicationGroupTreeWithControls.lua" />
+
+    <Script file="Source\Display\AppStatusIcon.lua" />
+    <Script file="Source\Display\PlayerGoldText.lua" />
+
+    <Script file="Source\Frames\PopupFrame.lua" />
+    <Script file="Source\Frames\ApplicationFrame.lua" />
+    <Script file="Source\Frames\LargeApplicationFrame.lua" />
+    <Script file="Source\Frames\OverlayApplicationFrame.lua" />
+    <Script file="Source\Frames\PopupDialog.lua" />
+    <Script file="Source\Frames\ReloadPopupDialog.lua" />
+
+    <Script file="Source\Components\Dropdown\DropdownList.lua" />
+    <Script file="Source\Components\Dropdown\DropdownDialog.lua" />
+    <Script file="Source\Components\Dropdown\BaseDropdown.lua" />
+    <Script file="Source\Components\Dropdown\ListDropdown.lua" />
+    <Script file="Source\Components\Dropdown\SelectionDropdown.lua" />
+    <Script file="Source\Components\Dropdown\SecureSelectionDropdown.lua" />
+    <Script file="Source\Components\Dropdown\MultiselectionDropdown.lua" />
+
+    <Script file="Source\AuctionHouse\AuctionHouseUIUtils.lua" />
+
+    <Script file="Source\Crafting\CraftingUIUtils.lua" />
+    <Script file="Source\Crafting\ItemSelectorButton.lua" />
+    <Script file="Source\Crafting\ItemSelector.lua" />
+    <Script file="Source\Crafting\CraftTierButton.lua" />
+
+    <Script file="Source\Debug\ErrorFrame.lua" />
+
+    <Script file="Source\Settings\SettingsCollapsibleContainer.lua" />
+
+    <Script file="Source\Settings\SettingsField.lua" />
+
+    <Script file="Source\Minimap\MinimapIcon.lua" />
+</Ui>

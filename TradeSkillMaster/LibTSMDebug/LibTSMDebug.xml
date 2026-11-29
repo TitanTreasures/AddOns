@@ -1,0 +1,11 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/
+..\FrameXML\UI.xsd">
+    <Script file="Source\Core.lua" />
+    <Script file="Source\DatabaseNavButton.lua" />
+    <Script file="Source\DatabaseBrowseScrollTable.lua" />
+    <Script file="Source\DatabaseStructureScrollTable.lua" />
+    <Script file="Source\DBViewer.lua" />
+    <Script file="Source\FrameStack.lua" />
+    <Script file="Source\StateInspect.lua" />
+    <Script file="Source\StoryBoard.lua" />
+</Ui>

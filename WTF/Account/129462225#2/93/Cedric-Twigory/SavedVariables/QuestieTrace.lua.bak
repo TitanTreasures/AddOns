@@ -1,7 +1,0 @@
-
-QuestieTraceCharacter = {
-["sessions"] = {
-},
-["reminder"] = {
-},
-}
