@@ -164,9 +164,12 @@ function Auctionator.Variables.InitializeDatabase()
     local index = 1
     while raw[index] do
       local data
-      if type(raw[index]) == "table" and raw[index].serialized then
+      if type(raw[index]) == "table" and (raw[index].serialized or type(raw[1]) == "string") then
         -- Fallback if storage recursively serialized
         data = DeserializeParts(raw[index])
+      elseif type(raw[index]) == "table" then
+        -- Fallback if storage recursively serialized
+        data = raw[index]
       else
         data = C_EncodingUtil.DeserializeCBOR(raw[index])
         -- Fallback if storage recursively serialized

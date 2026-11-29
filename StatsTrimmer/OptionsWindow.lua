@@ -166,7 +166,6 @@ local function FillPreview(language, everything)
 	end
 	previewTooltip:AddLine("Sample Item", 0.12, 1, 0)
 	previewTooltip:AddLine(Text("ITEM_BIND_ON_EQUIP", "Binds when equipped", language), 1, 1, 1)
-	previewTooltip:AddLine(ns.FormatLine(5, false, Text("ITEM_MOD_STAMINA_SHORT", "Stamina", language)), 1, 1, 1)
 	foodTooltip:AddLine("Sample Food", 1, 1, 1)
 	alchemyTooltip:AddLine("Sample Potion", 1, 1, 1)
 	miscTooltip:AddLine("Sample Consumable", 1, 1, 1)
@@ -287,6 +286,7 @@ local function SetColor(kindKey, r, g, b)
 	color.r, color.g, color.b = r, g, b
 	swatches[kindKey]:SetColorRGB(r, g, b)
 	RefreshPreview(true)
+	ns.RefreshItemTooltips()
 end
 
 -- swatchFunc runs on every change in the picker, which is what makes the preview live

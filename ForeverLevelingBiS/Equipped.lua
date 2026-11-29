@@ -272,6 +272,7 @@ local function LinkID(link) return link and tonumber(link:match("item:(%d+)")) e
 -- Whether the bank is open (BANKFRAME_OPENED... below): only then can the
 -- game see what's in it.
 local bankOpen = false
+function ns.BankOpen() return bankOpen end -- (Equip best takes bank items then)
 
 -- The bank's containers: the bank itself and its bags (or tabs).
 local function BankBags()
@@ -446,8 +447,14 @@ bankEvents:SetScript("OnEvent", function(_, event, kind)
         if not (BANKER and kind == BANKER) then return end
         event = event:find("SHOW$") and "BANKFRAME_OPENED" or "BANKFRAME_CLOSED"
     end
-    if event == "BANKFRAME_OPENED" then bankOpen = true
-    elseif event == "BANKFRAME_CLOSED" then bankOpen = false return end
+    if event == "BANKFRAME_OPENED" or event == "BANKFRAME_CLOSED" then
+        local open = event == "BANKFRAME_OPENED"
+        local changed = open ~= bankOpen
+        bankOpen = open
+        -- (Equip best counts the bank's gear while it's open: UI.lua)
+        if changed and ns.UI and ns.UI.BankChanged then ns.UI.BankChanged() end
+        if not open then return end
+    end
     if not (bankOpen and ns.charDB) then return end
     for _, set in ipairs(ns.EquipmentSets()) do SetSlots(set.id) end
 end)
@@ -614,12 +621,20 @@ end
 -- The gear in your bags (the backpack and bag slots; the reagent bag holds
 -- none) that profile `p` can wear now: { { id, link, item, bag, slot, binds } }
 -- (binds: ns.WouldBind), and true when an item the data lacks hadn't loaded
--- yet (it is left out).
-local function BagGear(p, classArmorOnly)
+-- yet (it is left out). With `withBank`, while the bank is open, the bank's
+-- too (bank = true), after the bags'.
+local function BagGear(p, classArmorOnly, withBank)
     local C = C_Container
     if not (C and C.GetContainerNumSlots and C.GetContainerItemLink) then return {} end
+    local bags, banked = {}, {}
+    for bag = 0, NUM_BAG_SLOTS or 4 do bags[#bags + 1] = bag end
+    if withBank and bankOpen then
+        for _, bag in ipairs(BankBags()) do
+            bags[#bags + 1], banked[bag] = bag, true
+        end
+    end
     local out, missing = {}, false
-    for bag = 0, NUM_BAG_SLOTS or 4 do
+    for _, bag in ipairs(bags) do
         for slot = 1, C.GetContainerNumSlots(bag) or 0 do
             local link = C.GetContainerItemLink(bag, slot)
             local id = link and tonumber(link:match("item:(%d+)"))
@@ -627,7 +642,7 @@ local function BagGear(p, classArmorOnly)
             if id and not item then missing = true end
             if item and item.slot and (item.reqLevel or 0) <= p.level and ns.CanEquip(item, p)
                 and not (classArmorOnly and ns.IsLighterArmor(item, p)) and not ns.RangedTypeOff(item, p) then
-                out[#out + 1] = { id = id, link = link, item = item, bag = bag, slot = slot,
+                out[#out + 1] = { id = id, link = link, item = item, bag = bag, slot = slot, bank = banked[bag],
                                   suffix = LinkSuffix(link, ns.Items[id]), binds = ns.WouldBind(bag, slot, link) }
             end
         end
@@ -652,12 +667,13 @@ ns.TwoAllowed = TwoAllowed -- (the tooltip's second copy: Tooltip.lua)
 -- worn weapon is loading. Bag items `p` can't wear now (or, with
 -- classArmorOnly, lighter armor; a ranged type the Weapons box leaves out;
 -- with noBinding, ones that would bind to you,
--- ns.WouldBind) don't count; the others keep their place (bag, slot). Second
--- result: true when a bag item hadn't loaded yet.
-function ns.GetBestOwned(p, setupKeys, classArmorOnly, noBinding)
+-- ns.WouldBind) don't count; the others keep their place (bag, slot). With
+-- withBank, the bank's gear counts too while it's open (Equip best; bank =
+-- true). Second result: true when a bag item hadn't loaded yet.
+function ns.GetBestOwned(p, setupKeys, classArmorOnly, noBinding, withBank)
     local worn, Score = ns.GetEquipped(p), ns.SlotScorer(p)
     if not (worn and Score) then return worn, false end
-    local bag, missing = BagGear(p, classArmorOnly)
+    local bag, missing = BagGear(p, classArmorOnly, withBank)
     if noBinding then
         local kept = {}
         for _, c in ipairs(bag) do
@@ -667,7 +683,7 @@ function ns.GetBestOwned(p, setupKeys, classArmorOnly, noBinding)
     end
     local function Entry(c, key)
         return { id = c.id, link = c.link, invSlot = c.invSlot, item = c.item, worn = c.worn,
-                 bag = c.bag, slot = c.slot, binds = c.binds, suffix = c.suffix,
+                 bag = c.bag, slot = c.slot, bank = c.bank, binds = c.binds, suffix = c.suffix,
                  sources = c.item and c.item.sources or {}, score = c.item and Score(c.item, key) }
     end
     local out = {}

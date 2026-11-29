@@ -1,0 +1,12 @@
+HealKit: Healing Frames
+Copyright (c) 2026 Ozwald. All rights reserved.
+
+You may download HealKit and use it to play World of Warcraft. You may read its code, as
+Blizzard's add-on policy requires add-on code to stay readable. You may not copy, modify,
+redistribute or republish HealKit, in whole or in part, without written permission from
+the author.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.

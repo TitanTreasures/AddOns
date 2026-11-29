@@ -7,8 +7,8 @@ local _, ns = ...
 --   Forever Leveling BiS                          x
 --   [EMBLEM] What's new in 1.3.0         (accent glow)
 --   |+------------------------------------------+
---   ||[icon] Harvest time in Elwynn             | (a card per note,
---   ||       Elwynn enters harvest time ...     |  lit from the left)
+--   ||[icon] Wish list                          | (a card per note,
+--   ||       Star the items you're after ...    |  lit from the left)
 --   ||       [Try it now]                       |
 --   |+------------------------------------------+
 --   ...

@@ -72,6 +72,15 @@ local function List()
     return WS.Items(WS.Open())
 end
 
+-- The open list's entries in the order its lines show (below, with the
+-- sources), and each entry's line: { [entry] = index }.
+local Lines
+local function LineOf()
+    local at = {}
+    for i, e in ipairs(Lines()) do at[e] = i end
+    return at
+end
+
 -- The open list's star color ({ r, g, b }; nil: the theme's own star).
 local function OpenColor()
     return ns.charDB and WS.Color(WS.Open()) or nil
@@ -214,13 +223,14 @@ end
 -- as does one on a list that isn't open)
 local function DropOwned(animate, limit)
     local started, open = {}, WS.Open()
+    local line = animate and LineOf() or {}
     for _, at in ipairs(WS.All()) do
         local list = WS.Items(at)
         for i = #list, 1, -1 do
             local e = list[i]
             if not finishing[e] and Owned(e.id, e.suffix) then
                 ns.Printf(L["Got %s: off your wish list."], ns.ItemLink(e.id, e.suffix))
-                if animate and at == open and i <= limit then
+                if animate and at == open and (line[e] or math.huge) <= limit then
                     finishing[e] = true
                     started[#started + 1] = e
                 else
@@ -243,8 +253,7 @@ end
 --   Modern: a flat star, the accent for wished, light grey for empty.
 --   Classic: the game's Auction House star, without its color for empty (its
 --     own outline one is too dark to see on the window).
---   A skin with a star (T.SkinPart("star"): { on, off }, its season's while
---     that shows): its own, as drawn.
+--   A skin with a star (T.SkinPart("star"): { on, off }): its own, as drawn.
 -- `color` ({ r, g, b }: a list's, WS.Color): the filled star in it, in every
 -- theme (the game's and a skin's art without its own color first).
 local function SetLook(tex, on, over, color)
@@ -406,17 +415,70 @@ local function SlotKey(item)
     end
 end
 
--- The source to show: a quest in your log (one ready to turn in first),
--- else the first one.
+-- The dungeon you are in, as the data's zone: GetInstanceInfo's map id to
+-- its zone, from the client's Map table (most rows there have no zone, so
+-- written out here); a map missing from it goes by its name.
+local INSTANCE_ZONE = {
+    [389] = 2437, [43] = 718, [36] = 1581, [33] = 209, [34] = 717, [48] = 719, [189] = 796, [90] = 721,
+    [47] = 491, [129] = 722, [70] = 1337, [209] = 1176, [349] = 2100, [109] = 1477, [230] = 1584,
+    [229] = 1583, [429] = 2557, [289] = 2057, [329] = 2017,
+    [2959] = 16544, [2970] = 16550, [2974] = 16554, [2994] = 16620, [2998] = 16732, [2999] = 16611,
+    [3001] = 16667, [3039] = 16842, [3065] = 16919, [3109] = 17191,
+}
+local hereZone -- (nil outside a dungeon; set by the zone events at the end)
+
+-- The dev addon's pretend dungeon (its /bis fakedungeon: ForeverLevelingBiSDevDB.fakeDungeon
+-- = part of a dungeon's name, or its zone id): its zone and name, false for one that
+-- matches no dungeon (then you are in none); nil when nothing is faked. Never set
+-- outside development.
+local function FakeDungeon()
+    local db = ForeverLevelingBiSDevDB
+    local fake = type(db) == "table" and db.fakeDungeon
+    if type(fake) ~= "string" or fake == "" then return nil end
+    fake = fake:lower()
+    local id = tonumber(fake)
+    for _, d in ipairs(ns.Dungeons or {}) do
+        local name = ns.DungeonName(d)
+        if (id and d.zoneId == id)
+            or (not id and (d.name:lower():find(fake, 1, true) or name:lower():find(fake, 1, true))) then
+            return d.zoneId, name
+        end
+    end
+    return false
+end
+
+-- The dungeon's zone and name; nil outside one. The third value: faked.
+local function HereZone()
+    local fakeZone, fakeName = FakeDungeon()
+    if fakeZone ~= nil then return fakeZone or nil, fakeName, true end
+    local name, kind, _, _, _, _, _, mapId = GetInstanceInfo()
+    if kind ~= "party" and kind ~= "raid" then return nil end
+    if INSTANCE_ZONE[mapId] then return INSTANCE_ZONE[mapId], name end
+    for _, d in ipairs(ns.Dungeons or {}) do
+        if name and ns.ZoneName(d.zoneId) == name then return d.zoneId, name end
+    end
+end
+
+-- A source that drops in the dungeon you are in: a boss's, or its trash.
+-- (A dungeon of wings counts as a whole: the game doesn't tell them apart.)
+local function DropsHere(s)
+    return hereZone ~= nil and s.zoneId == hereZone and (s.type == "drop" or (s.type == "boe" and s.dungeon))
+end
+
+-- The source to show: a quest ready to turn in, a drop in the dungeon you
+-- are in, a quest in your log, else the first one.
 local function PickSource(item)
-    local best, active
+    local best, active, here
     for _, s in ipairs(item and item.sources or {}) do
         if s.type == "quest" then
             local ready = C_QuestLog and C_QuestLog.ReadyForTurnIn and C_QuestLog.ReadyForTurnIn(s.id)
             if ready then return s, "ready" end
             if not active and ns.QuestState(s.id) == "active" then best, active = s, "active" end
+        elseif not here and DropsHere(s) then
+            here = s
         end
     end
+    if here then return here, "here" end
     if best then return best, active end
     local s = item and item.sources and item.sources[1]
     return s, s and s.type == "quest" and ns.QuestState(s.id) or nil
@@ -428,8 +490,29 @@ local STATE_TEXT = {
     done = function() return GREY .. L["completed"] .. "|r" end,
 }
 
+-- In a dungeon, the lines whose items drop there (those PickSource shows
+-- lit up) come first, the rest after; each part in star order. Only the
+-- lines: the list keeps its order, and outside a dungeon shows as it is.
+Lines = function()
+    local list = List()
+    if not hereZone then return list end
+    local here, rest = {}, {}
+    for _, e in ipairs(list) do
+        local _, state = PickSource(ns.Items[e.id])
+        local part = state == "here" and here or rest
+        part[#part + 1] = e
+    end
+    if #here == 0 then return list end
+    for _, e in ipairs(rest) do here[#here + 1] = e end
+    return here
+end
+
+-- A drop in the dungeon you are in: just its boss (or Trash), lit up.
+local HERE_HEX = "|cffff9922"
+
 local function SourceText(s, state)
     if not s then return "" end
+    if state == "here" then return HERE_HEX .. ns.NpcName(s.npcId, s.npc) .. "|r" end
     local text = ns.DescribeSource(s, nil, s.type == "quest" and QUEST_ICON or nil)
     if state and STATE_TEXT[state] then text = text .. "  " .. STATE_TEXT[state]() end
     return text
@@ -783,8 +866,7 @@ local function FinishFx(line)
     return fx
 end
 
--- A skin with falling leaves (T.SkinPart("leaves"), its season's while that
--- shows: Elwynn's oak leaves, the harvest's autumn ones) throws a handful of
+-- A skin with falling leaves (T.SkinPart("leaves"): Elwynn's oak leaves) throws a handful of
 -- them from the star in place of the gold burst. Each is moved frame by frame
 -- as a light leaf falls, like the window's own falling leaves (Widgets.lua,
 -- Leaves):
@@ -1220,7 +1302,7 @@ end
 local function Fly(host)
     for key, from in pairs(arriving) do
         arriving[key] = nil
-        local i = IndexOf(from.id, from.suffix)
+        local i = IndexOf(from.id, from.suffix, Lines())
         local line = i and i <= host.count and host.lines[i]
         local target = line and line.star or (host.more and host.more:IsShown() and host.more) or host.title
         if target and host:IsShown() then
@@ -1247,13 +1329,14 @@ local playing = 0 -- lines playing now
 -- Takes the items that played off the list, once the last has, and slides
 -- the lines under the first of them up into place.
 local function TakeOffFinished()
-    local first, open = nil, WS.Open()
+    local first, open, line = nil, WS.Open(), LineOf()
     for _, at in ipairs(WS.All()) do -- (the list they played on may not be the open one any more)
         local list = WS.Items(at)
         for i = #list, 1, -1 do
-            if finishing[list[i]] then
+            local e = list[i]
+            if finishing[e] then
                 table.remove(list, i)
-                if at == open then first = i end
+                if at == open and line[e] then first = math.min(first or line[e], line[e]) end
             end
         end
     end
@@ -1492,8 +1575,7 @@ local function PaintTitle(host)
             logo:SetSize(14, 14)
             logo:SetPoint("LEFT", host.head, "LEFT", 21, 0)
         else
-            -- (the emblem: T.Emblem, the theme's, its season's while that
-            -- shows; Classic's or a skin's fills its texture to the edge, so
+            -- (the emblem: T.Emblem, the theme's; Classic's or a skin's fills its texture to the edge, so
             -- smaller and a pixel up, clear of the rule under the header)
             local file, framed = ns.Theme.Emblem()
             logo:SetTexture(file)
@@ -1974,7 +2056,7 @@ Draw = function()
     local live = Live()
     local inSight = live ~= nil and live:IsVisible() and live.count > 0
     local started = DropOwned(inSight, inSight and live.count or 0)
-    local list = List()
+    local list = Lines()
     -- On the window's panel while the window is open, else on the tracker
     -- (unless that is switched off). A tracker whose stars are taking off
     -- (WL.Window) hides by itself after. Nothing shows for an empty list,
@@ -2032,7 +2114,7 @@ Draw = function()
     if host == tracker and pos and not (pos.point or ""):find("^TOP") then SavePosition(tracker) end
     Fly(host)
     for _, e in ipairs(started) do
-        local i = IndexOf(e.id, e.suffix)
+        local i = IndexOf(e.id, e.suffix, list)
         if i and i <= shown then Finish(host.lines[i]) end
     end
     -- (one whose line went out of sight since: off the list without playing)
@@ -2295,13 +2377,6 @@ function WL.ToggleTracker()
 end
 ForeverLevelingBiS_ToggleWishList = WL.ToggleTracker
 
--- The season's switch (the bottom bar): every star in its new look at once,
--- the window's and the tracker's (a skin's season can have its own star).
-ns.Theme.OnSeason(function()
-    for _, row in ipairs(stars) do Paint(row) end
-    if tracker then PaintTitle(tracker) end
-end)
-
 -- The line an item's tooltip gets while it is on a list (Tooltip.lua): each
 -- list's star in its color (the theme's own: gold) and its name; nil on none.
 local TIP_STAR = "|TInterface\\AddOns\\ForeverLevelingBiS\\Media\\TipStar:0:0:0:0:32:32:0:32:0:32:%d:%d:%d|t "
@@ -2327,10 +2402,20 @@ end)
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED",
-    "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "GET_ITEM_INFO_RECEIVED" }) do
+    "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "GET_ITEM_INFO_RECEIVED", "PLAYER_ENTERING_WORLD",
+    "ZONE_CHANGED_NEW_AREA" }) do
     events:RegisterEvent(e)
 end
+-- (the dev addon's /bis fakedungeon sends this frame ZONE_CHANGED_NEW_AREA and reads
+-- where it then is from flbisHere)
+events.flbisZone = true
 events:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
+        local zone, name, fake = HereZone()
+        events.flbisHere = { zone = zone, name = name, fake = fake }
+        if zone == hereZone then return end
+        hereZone = zone
+    end
     -- (bag counts settle a moment after login)
     local live = Live()
     if event ~= "GET_ITEM_INFO_RECEIVED" or (live and live:IsShown()) then WL.Refresh() end

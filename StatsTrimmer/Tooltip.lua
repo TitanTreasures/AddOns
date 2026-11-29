@@ -1,4 +1,4 @@
--- Game-facing glue: reads the item behind a tooltip line and swaps equip lines, and the Use lines of food, of
+-- Game-facing glue: colors item attributes and swaps equip lines, and the Use lines of food, of
 -- potions, elixirs and flasks, and of scrolls and other consumables, for compact ones, in the chosen language
 -- (Localization.lua)
 local _, ns = ...
@@ -153,6 +153,33 @@ local function ReplaceEquipLine(tooltip, lineData)
 	return true
 end
 
+-- Colors the item's Stamina and Intellect bonuses, keeping the client's original wording
+local function ReplaceAttributeLine(tooltip, lineData)
+	local text = lineData.leftText
+	if not CanReplace(tooltip, text, "+", "combat") then
+		return false
+	end
+	local link = GetProcessingItem(tooltip)
+	local stats = link and C_Item.GetItemStats(link)
+	if not stats then
+		return false
+	end
+	local kind = ns.GetItemAttributeKind(text, stats, {
+		GetStatName = ns.GetClientStatName,
+		FoldCase = ns.FoldCase,
+	})
+	local color = ns.db and ns.db.colors[kind]
+	if not color then
+		return false
+	end
+	tooltip:AddLine(text, color.r, color.g, color.b, lineData.wrapText)
+	return true
+end
+
+local function ReplaceItemLine(tooltip, lineData)
+	return ReplaceEquipLine(tooltip, lineData) or ReplaceAttributeLine(tooltip, lineData)
+end
+
 -- Each settings tab of consumables: its data (spell ID -> entry) and the rules for its Use lines, in order
 local USE_TABS = {
 	{ key = "food", data = "FOODS", replacement = "GetFoodReplacement" },
@@ -198,7 +225,7 @@ end
 
 -- In Forever, equip lines arrive with type None, not ItemSpellTriggerOnEquip. Use lines do arrive as
 -- ItemSpellTriggerOnUse, with their spell's ID.
-TooltipDataProcessor.AddLinePreCall(Enum.TooltipDataLineType.None, ReplaceEquipLine)
+TooltipDataProcessor.AddLinePreCall(Enum.TooltipDataLineType.None, ReplaceItemLine)
 TooltipDataProcessor.AddLinePreCall(Enum.TooltipDataLineType.ItemSpellTriggerOnUse, ReplaceUseLine)
 
 -- How many lines each tooltip had right after its data was processed, other addons' tooltip post-calls

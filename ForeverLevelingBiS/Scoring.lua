@@ -549,10 +549,7 @@ end
 -- box choices. Never empty. When none of them takes a one-hander (a hunter below the Dual Wield level,
 -- Retribution), a one-hander held alone comes last, so its default stays: you
 -- may be wearing one (a level 5 hunter's axe), and a better one is an upgrade.
--- `any`: then every other setup the class can hold at its level too, for
--- gear none of the spec's takes, judged against what you wear (a shield for
--- an Arms warrior: an upgrade beside a lone one-hander, not for a two-hander).
-local ALL_SETUPS = { "twohand", "dualwield", "shield", "held", "onehand" }
+-- Gear none of them takes is "Not for" the spec (Tooltip.lua, HandVerdict).
 -- A setup a spec takes only while it can use none of its own: Fury a
 -- two-hander until Dual Wield (20). (Arms holds no dual wield and Fury no
 -- two-hander past that: the model sims them in their one setup, hit caps too.)
@@ -560,7 +557,7 @@ local UNTIL_SETUPS = { WARRIOR = { fury = "twohand" } }
 -- Specs offered no lone one-hander while one of their own setups fits: Arms
 -- (a two-hander; its dual wield, which took one-handers, is gone).
 local NO_LONE_ONEHAND = { WARRIOR = { arms = true } }
-function ns.WeaponSetupOptions(p, any)
+function ns.WeaponSetupOptions(p)
     local out, oneHand = {}, false
     local list = SPEC_SETUPS[p.classFile] and SPEC_SETUPS[p.classFile][p.spec] or { "twohand", "held" }
     local before = UNTIL_SETUPS[p.classFile] and UNTIL_SETUPS[p.classFile][p.spec]
@@ -576,13 +573,6 @@ function ns.WeaponSetupOptions(p, any)
     end
     local noLone = #out > 0 and NO_LONE_ONEHAND[p.classFile] and NO_LONE_ONEHAND[p.classFile][p.spec]
     if not oneHand and not noLone then out[#out + 1] = "onehand" end
-    if any then
-        local have = {}
-        for _, key in ipairs(out) do have[key] = true end
-        for _, key in ipairs(ALL_SETUPS) do
-            if not have[key] and CanSetup(key, p) then out[#out + 1] = key end
-        end
-    end
     return out
 end
 

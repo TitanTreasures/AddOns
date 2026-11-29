@@ -215,7 +215,7 @@ function Draw.setpiece(line, l)
     -- it's an upgrade (now, or with Look ahead), grey when not; its rank
     -- while planning another class.
     local info = List.RankMap()[l.id]
-    local gain = info and (info.upcoming and info.entry.gain or List.Verdict(info))
+    local gain = info and (info.upcoming and UI.AheadGain(info.key, info.entry) or List.Verdict(info))
     if gain then
         line.gain:SetText(string.format("%s%+.1f|r", gain >= 0.05 and GAIN or SAME, gain))
     elseif info and not info.upcoming and not List.Worn() then

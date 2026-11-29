@@ -21,6 +21,23 @@ local Line = ns.CompactLine
 local StatLine = ns.StatLine
 local ENGLISH_NAMES = ns.ENGLISH_NAMES
 
+-- Item attributes that have their own colors, separate from consumables' colors
+local ITEM_ATTRIBUTES = {
+	{ key = "ITEM_MOD_STAMINA_SHORT", kind = "itemStamina" },
+	{ key = "ITEM_MOD_INTELLECT_SHORT", kind = "itemIntellect" },
+}
+
+-- Only a plain attribute bonus ("+9 Stamina") whose name and value match this item. Its original text is kept.
+function ns.GetItemAttributeKind(text, stats, context)
+	local foldedText = context.FoldCase(text)
+	for _, attribute in ipairs(ITEM_ATTRIBUTES) do
+		local value, name = stats[attribute.key], context.GetStatName(attribute.key)
+		if value and name and foldedText == context.FoldCase(FormatLine(value, false, name)) then
+			return attribute.kind
+		end
+	end
+end
+
 -- Creature types a stat can be restricted to: stat key suffix -> creature type ID and output label.
 -- All of these ITEM_MOD_<STAT>_VS_<TYPE>_SHORT keys exist in the client; BEAST and ELEMENTAL have been
 -- seen on items.

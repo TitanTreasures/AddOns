@@ -175,25 +175,9 @@ local FONT_SHIFT = ns.language.bigFont and -1 or 0
 --   light     with a frame, a game model (a light shaft) over the leaves,
 --             under the lists: model (its file id), zoom, x / y / z (toward
 --             the camera, across, up), facing (radians), alpha
---   walker    with a frame, a creature wandering on the bottom bar, left of
---             its buttons, that bolts when clicked: model (a game model's
---             file id: walk, run and stand animations), box (its frame, drawn
---             across, down; feet on the bottom), zoom, x / y / z (as light's),
---             facing (radians, looking left), sound (a file id, played when
---             clicked), file (painted art if the model doesn't load: facing
---             left, feet on the bottom edge), size (drawn, square), speed /
---             trot / run (pixels a second: the painted art wandering /
---             the model wandering, its feet in step / bolting)
 --   sound     (optional, with title) the zone's music, the game's own, with a
 --             music note on the title bar that turns it on (Sound.lua): music
 --             (its tracks, each a file id and its length in seconds)
---   seasons   (optional) art for a time of year in place of the skin's own
---             emblem, leaves, check, vine, decals and walker, and a switch on the
---             bottom bar that turns it off and on again (saved:
---             display.seasonOff): a list of { key, name (the switch's
---             label), art = { field = value }, and optionally from = { month,
---             day }, to = { month, day } (else on while the version that has
---             it is) }; the dev addon's /bis season forces one or none
 local skins, order = {}, {}
 function T.RegisterSkin(key, def)
     def.key = key
@@ -221,81 +205,20 @@ function T.Classic()
     return T.Theme() ~= "modern"
 end
 
--- A skin's season (def.seasons) that is on (one without dates always is),
--- or the one the dev addon forces (ForeverLevelingBiSDevDB.season, "none"
--- for none): def.season, found once a session.
-local function Season(def)
-    if def.seasoned or not def.seasons then return end
-    def.seasoned = true
-    local forced = type(ForeverLevelingBiSDevDB) == "table" and ForeverLevelingBiSDevDB.season
-    local now = date("*t")
-    local today = now.month * 100 + now.day
-    for _, s in ipairs(def.seasons) do
-        local on
-        if forced then
-            on = forced == s.key
-        elseif not (s.from and s.to) then
-            on = true
-        else
-            local from, to = s.from[1] * 100 + s.from[2], s.to[1] * 100 + s.to[2]
-            if from <= to then
-                on = today >= from and today <= to
-            else -- (over the new year)
-                on = today >= from or today <= to
-            end
-        end
-        if on then
-            def.season = s
-            return
-        end
-    end
-end
-
 -- This session's skin, or nil.
 function T.Skin()
-    local skin = skins[T.Theme()]
-    if skin and session then Season(skin) end
-    return skin
+    return skins[T.Theme()]
 end
 
--- This session's skin's season (def.seasons' entry), or nil.
-function T.Season()
-    local skin = T.Skin()
-    return skin and skin.season
-end
-
--- Whether its season's art shows (the bottom bar's switch).
-function T.SeasonOn()
-    return T.Season() ~= nil and not (ns.db.display and ns.db.display.seasonOff)
-end
-
--- Turns the season's art off or on (saved), and tells what showed it
--- (T.OnSeason).
-local seasonHooks = {}
-function T.SetSeasonOn(on)
-    local d = ns.db.display or {}
-    d.seasonOff = not on or nil
-    ns.db.display = next(d) and d or nil
-    for _, fn in ipairs(seasonHooks) do fn(T.SeasonOn()) end
-end
-
-function T.OnSeason(fn)
-    seasonHooks[#seasonHooks + 1] = fn
-end
-
--- The skin's part `key`, its season's while that shows.
+-- The skin's part `key`, or nil.
 function T.SkinPart(key)
     local skin = T.Skin()
-    if not skin then return nil end
-    local s = skin.season
-    if s and s.art[key] ~= nil and T.SeasonOn() then return s.art[key] end
-    return skin[key]
+    return skin and skin[key]
 end
 
 -- The emblem small buttons and headers show (the Character frame's My gear,
--- the wish list's tracker): the skin's, its season's while that shows, the
--- Classic theme's (obsidian and gold), else (Modern) the addon's own icon.
--- Those redraw on T.OnSeason. framed: a rounded-square badge to the edge of
+-- the wish list's tracker): the skin's, the Classic theme's (obsidian and
+-- gold), else (Modern) the addon's own icon. framed: a rounded-square badge to the edge of
 -- its texture (Classic's and a skin's), not the icon with room round it.
 -- (Their 32 px copies: drawn this small, the 128 px ones have a rough edge.)
 function T.Emblem()
@@ -325,12 +248,11 @@ function T.Set(key, value)
     T.Apply()
 end
 
--- (The theme stays: it takes a reload. A season switched off is on again.)
+-- (The theme stays: it takes a reload.)
 function T.Reset()
     local theme = ns.db.display and ns.db.display.theme
     ns.db.display = theme and { theme = theme } or nil
     T.Apply()
-    T.SetSeasonOn(true)
 end
 
 -- r, g, b, alpha (default 1) of the accent (a skin's own, if it has one).

@@ -1,0 +1,74 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <!-- Icon for Blizzard's AuraContainer, used for the buff/debuff corners in combat (when aura data is
+       locked, the container draws auras itself). Regions must live in a forbidden-object scope. -->
+  <ScopedModifier useForbiddenObjectTable="true">
+    <AuraButton name="HealKitAuraIconTemplate" inherits="CustomAuraButtonTemplate" virtual="true">
+      <Size x="12" y="12"/>
+      <Layers>
+        <Layer level="ARTWORK">
+          <Texture parentKey="Icon" setAllPoints="true">
+            <TexCoords left="0.08" right="0.92" top="0.08" bottom="0.92"/>
+          </Texture>
+        </Layer>
+      </Layers>
+      <Frames>
+        <Cooldown parentKey="Cooldown" inherits="CooldownFrameTemplate" setAllPoints="true"
+          reverse="true" hideCountdownNumbers="true" drawEdge="false" drawBling="false"/>
+        <!-- stacks or charges, filled by the game (SetApplicationCount), top left (the seconds take
+             the bottom right); its own frame so it draws over the countdown swirl -->
+        <Frame parentKey="CountHolder" setAllPoints="true">
+          <Layers>
+            <Layer level="OVERLAY">
+              <FontString parentKey="Count" inherits="NumberFontNormalSmall" justifyH="LEFT">
+                <Anchors>
+                  <Anchor point="TOPLEFT" x="-1" y="1"/>
+                </Anchors>
+              </FontString>
+            </Layer>
+          </Layers>
+        </Frame>
+      </Frames>
+    </AuraButton>
+    <!-- a debuff you can dispel: same icon plus a border Blizzard colors by the debuff's type -->
+    <AuraButton name="HealKitDispelIconTemplate" inherits="CustomAuraButtonTemplate" virtual="true">
+      <Size x="16" y="16"/>
+      <Layers>
+        <Layer level="BACKGROUND">
+          <Texture parentKey="DispelBorder">
+            <Anchors>
+              <Anchor point="TOPLEFT" x="-2" y="2"/>
+              <Anchor point="BOTTOMRIGHT" x="2" y="-2"/>
+            </Anchors>
+          </Texture>
+        </Layer>
+        <Layer level="ARTWORK">
+          <Texture parentKey="Icon" setAllPoints="true">
+            <TexCoords left="0.08" right="0.92" top="0.08" bottom="0.92"/>
+          </Texture>
+        </Layer>
+        <!-- soft glow inside the whole frame, colored by the game in the debuff's type color;
+             anchored to the frame in Frames.lua (initDispelButton) -->
+        <Layer level="OVERLAY">
+          <Texture parentKey="DispelGlow" alphaMode="BLEND"/>
+        </Layer>
+      </Layers>
+      <Frames>
+        <Cooldown parentKey="Cooldown" inherits="CooldownFrameTemplate" setAllPoints="true"
+          reverse="true" hideCountdownNumbers="true" drawEdge="false" drawBling="false"/>
+        <!-- stacks or charges, filled by the game (SetApplicationCount), top left (the seconds take
+             the bottom right); its own frame so it draws over the countdown swirl -->
+        <Frame parentKey="CountHolder" setAllPoints="true">
+          <Layers>
+            <Layer level="OVERLAY">
+              <FontString parentKey="Count" inherits="NumberFontNormalSmall" justifyH="LEFT">
+                <Anchors>
+                  <Anchor point="TOPLEFT" x="-1" y="1"/>
+                </Anchors>
+              </FontString>
+            </Layer>
+          </Layers>
+        </Frame>
+      </Frames>
+    </AuraButton>
+  </ScopedModifier>
+</Ui>

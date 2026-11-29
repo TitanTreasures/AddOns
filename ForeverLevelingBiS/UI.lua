@@ -877,9 +877,30 @@ local function SlotLabel(key)
     return key
 end
 
+-- A look-ahead upgrade `e` in slot group `key`: its gain over the worn item
+-- it would replace, as the "vs worn" column has it (the whole step up from
+-- what you wear, not just over the best you can have before it: e.gain, which
+-- is what it is while planning another class). Below 0.05 when a source's
+-- upgrade doesn't beat what you wear.
+function UI.AheadGain(key, e)
+    if worn then
+        local w, same = Replaced(key, e)
+        if same then return 0 end
+        if not w then return e.score end
+        if w.score then return e.score - w.score end
+    end
+    return e.gain
+end
+
+-- That gain as a row's number: green when it beats what you wear, else grey.
+function UI.AheadText(key, e)
+    local gain = UI.AheadGain(key, e)
+    return string.format("%s%+.1f|r", gain >= 0.05 and UPGRADE or SAME, gain)
+end
+
 -- Tooltip line for a look-ahead upgrade.
-local function UpgradeText(e)
-    return string.format(L["Upgrade at level %d: +%.1f"], e.level, e.gain)
+local function UpgradeText(e, key)
+    return string.format(L["Upgrade at level %d: %+.1f"], e.level, UI.AheadGain(key, e))
 end
 
 -- Where each usable item ranks for the current profile, using the same
@@ -1219,7 +1240,7 @@ local function DungeonSummary(dungeon, p, map)
     table.sort(later, function(a, b)
         local ea, eb = a.info.entry, b.info.entry
         if ea.level ~= eb.level then return ea.level < eb.level end
-        return ea.gain > eb.gain
+        return UI.AheadGain(a.info.key, ea) > UI.AheadGain(b.info.key, eb)
     end)
     return { now = now, later = later, quests = quests }
 end
@@ -1885,8 +1906,8 @@ function Draw.pick(line, l)
     ns.WishList.SetStar(line, k.id, k.suffix)
     if l.later then
         line.source:SetText(string.format(L["lvl %d"], info.entry.level) .. "  " .. PickSource(k))
-        line.gain:SetText(string.format("%s+%.1f|r", UPGRADE, info.entry.gain))
-        line.rankText = UpgradeText(info.entry)
+        line.gain:SetText(UI.AheadText(info.key, info.entry))
+        line.rankText = UpgradeText(info.entry, info.key)
     else
         line.source:SetText(PickSource(k))
         line.gain:SetText(k.gain and string.format("%s+%.1f|r", GAIN, k.gain) or string.format("#%d", info.rank))
@@ -1987,9 +2008,9 @@ function Draw.item(line, l, p)
     line.quest = l.quest and HasQuestDetails(l.quest) and l.quest or nil
     if info and info.upcoming then
         line.rank:SetText(SAME .. string.format(L["lvl %d"], info.entry.level) .. "|r")
-        line.score:SetText(string.format("%s+%.1f|r", UPGRADE, info.entry.gain))
+        line.score:SetText(UI.AheadText(info.key, info.entry))
         line.entry = info.entry
-        line.rankText = UpgradeText(info.entry)
+        line.rankText = UpgradeText(info.entry, info.key)
     elseif info then
         line.rank:SetText(string.format("%s#%d|r", info.rank <= TopN() and "|cffffffff" or SAME, info.rank))
         line.score:SetText(worn and WornDelta(info.key, info.entry) or string.format("%.1f", info.entry.score))
@@ -2065,8 +2086,8 @@ function Draw.pattern(line, l, p)
     line.entry = { id = pat.item, sources = item.sources, why = l.why or L["not ranked"] }
     if info and info.upcoming then
         line.pRank:SetText(SAME .. string.format(L["lvl %d"], info.entry.level) .. "|r")
-        line.pScore:SetText(string.format("%s+%.1f|r", UPGRADE, info.entry.gain))
-        line.entry, line.rankText = info.entry, UpgradeText(info.entry)
+        line.pScore:SetText(UI.AheadText(info.key, info.entry))
+        line.entry, line.rankText = info.entry, UpgradeText(info.entry, info.key)
     elseif info then
         line.pRank:SetText(string.format("%s#%d|r", info.rank <= TopN() and "|cffffffff" or SAME, info.rank))
         line.pScore:SetText(worn and WornDelta(info.key, info.entry) or string.format("%.1f", info.entry.score))
@@ -2617,7 +2638,8 @@ local function PatternLines(prof, rows, slot, Add)
                 if ia.rank ~= ib.rank then return ia.rank < ib.rank end
             elseif ka == 2 then
                 if ia.entry.level ~= ib.entry.level then return ia.entry.level < ib.entry.level end
-                if ia.entry.gain ~= ib.entry.gain then return ia.entry.gain > ib.entry.gain end
+                local ga, gb = UI.AheadGain(ia.key, ia.entry), UI.AheadGain(ib.key, ib.entry)
+                if ga ~= gb then return ga > gb end
             elseif (a.at or 999) ~= (b.at or 999) then
                 return (a.at or 999) < (b.at or 999)
             end
@@ -3172,7 +3194,7 @@ end
 -- is scored, a bar for its total score against the best item for each slot
 -- (beside the selector boxes); and a legend of the row colors (beside the
 -- tabs). Hovering them gives the scores and how many slots have each color.
-local GearHeader = { opens = {} } -- (opens: GearHeader.LightOpen)
+local GearHeader = { opens = {}, notes = {} } -- (opens: GearHeader.LightOpen; notes: UI.BankChanged)
 local GEAR_BAR = GEAR_WIDTH - 2 * PAD - 40
 
 -- The tag after a gear panel's title: the name of the weight profile its
@@ -3274,8 +3296,7 @@ function GearHeader.Create(panel)
         local classic = T.Classic()
         local close = W.CloseButton(panel, function() panel.OnClose() end)
         if not classic then close:SetPoint("RIGHT", band, "RIGHT", -(W.TITLE_HEIGHT - 20) / 2, 0) end
-        local open = W.IconButton(panel, (T.Emblem()), 20) -- (Classic's or a skin's emblem, its season's while that shows)
-        T.OnSeason(function() open.icon:SetTexture((T.Emblem())) end)
+        local open = W.IconButton(panel, (T.Emblem()), 20) -- (Classic's or a skin's emblem)
         -- (past either theme's close button)
         if not classic then open:SetPoint("RIGHT", band, "RIGHT", -(PAD - 1) - 18, 0) end
         open:SetScript("OnClick", function() UI.Toggle() end)
@@ -3345,10 +3366,11 @@ function GearHeader.Create(panel)
         GearHeader.UpdateSet(panel)
     end)
     for _, e in ipairs({ "EQUIPMENT_SETS_CHANGED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_REGEN_DISABLED",
-                         "PLAYER_REGEN_ENABLED", "BAG_UPDATE_DELAYED" }) do
+                         "PLAYER_REGEN_ENABLED", "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED" }) do
         pcall(note.RegisterEvent, note, e)
     end
     panel.setNote = note
+    GearHeader.notes[#GearHeader.notes + 1] = note
 
     -- (These line up with the window's, from a top `drop` lower than its:
     -- UI.DockSides; Classic, further in from the sides: W.Inset. Beside the
@@ -3488,8 +3510,15 @@ function GearHeader.LightOpen()
     for _, b in ipairs(GearHeader.opens) do W.SetActive(b, frame ~= nil and frame:IsShown()) end
 end
 
+-- The bank opened or closed (Equipped.lua): Equip best takes its gear while
+-- it's open.
+function UI.BankChanged()
+    for _, note in ipairs(GearHeader.notes) do note:GetScript("OnEvent")(note) end
+end
+
 -- Equip best's hover: the spec it's for, then a line per swap (what it
--- replaces, an arrow, the item that goes on; the gain on the right), then a
+-- replaces, an arrow, the item that goes on, "Bank" when it's from there;
+-- the gain on the right), then a
 -- two-hander waiting on a free bag slot, and the upgrades left out because
 -- they'd bind to you.
 function GearHeader.EquipTip(owner)
@@ -3500,10 +3529,12 @@ function GearHeader.EquipTip(owner)
     local up = "|T" .. media .. "TipUp:0:0:0:0:32:32:0:32:0:32:51:255:153|t"
     local function Item(e) return "|T" .. ItemIcon(e.id) .. ":0|t " .. WornName(e) end
     local function Swap(s)
+        local new = Item(s.new)
+        if s.new.bank then new = new .. "  " .. SAME .. (BANK or "Bank") .. "|r" end
         local old = {}
         for _, w in ipairs(s.old) do old[#old + 1] = Item(w) end
         local from = old[1] and table.concat(old, "  +  ") or (SAME .. L["empty"] .. "|r")
-        GameTooltip:AddDoubleLine(from .. "  " .. arrow .. "  " .. Item(s.new),
+        GameTooltip:AddDoubleLine(from .. "  " .. arrow .. "  " .. new,
             up .. " " .. GAIN .. string.format("%+.1f", s.gain) .. "|r", 1, 1, 1, 1, 1, 1)
     end
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
@@ -4579,7 +4610,7 @@ function UI.RefreshWindow(rerank)
             b.next:SetText(nextUp and (UPGRADE .. string.format(L["lvl %d"], nextUp.level) .. "|r")
                 or (set and string.format("|cffffd100%d/%d|r", set.count, size)) or "")
             b.rankText = nextUp and string.format(L["Next upgrade at level %d: %s (+%.1f)"],
-                nextUp.level, ns.ItemName(nextUp.id, nextUp.suffix), nextUp.gain)
+                nextUp.level, ns.ItemName(nextUp.id, nextUp.suffix), UI.AheadGain(key, nextUp))
                 or (set and string.format("%s %d/%d", ns.SetName(set.set), set.count, size)) or nil
             if key == selectedSlot then
                 b.selected:Show()
@@ -4646,7 +4677,7 @@ function UI.RefreshWindow(rerank)
     -- another class): a section lists only what beats the item it would
     -- replace, or fills an empty slot, before its top n are taken (a two-hander
     -- goes against both hands, a ring against the weaker one), and its
-    -- look-ahead upgrades; nothing else, so the switch is the way back. A
+    -- look-ahead upgrades that do too; nothing else, so the switch is the way back. A
     -- source with neither has no section: it joins "Nothing from".
     local combined = ns.db.allSources == true
     local upsOnly = worn ~= nil and ranked ~= nil and ns.db.bisUpgradesOnly == true
@@ -4661,6 +4692,13 @@ function UI.RefreshWindow(rerank)
         local on = sec.type == "all" and combined or (sec.type ~= "all" and not combined and ns.SourceOn(sec.type))
         local list = on and bucket and bucket[sec.type] or {}
         local upcoming = on and paths and paths[sec.type] or {}
+        if upsOnly and #upcoming > 0 then -- (a source's look-ahead upgrade can still lose to what you wear)
+            local better = {}
+            for _, e in ipairs(upcoming) do
+                if UI.AheadGain(selectedSlot, e) >= 0.05 then better[#better + 1] = e end
+            end
+            upcoming = better
+        end
         if on and ranked and sec.type ~= "all" and #list == 0 and #upcoming == 0 then
             nothing[#nothing + 1] = ns.SourceLabels[sec.type]
             on = false
@@ -4735,7 +4773,8 @@ function UI.RefreshWindow(rerank)
                 row.more:Hide()
                 row.name:SetWidth(210)
                 if entry then
-                    row.delta:SetText(up and "" or WornDelta(selectedSlot, entry))
+                    -- (a look-ahead upgrade's gain in the same column: over what you wear)
+                    row.delta:SetText(up and UI.AheadText(selectedSlot, entry) or WornDelta(selectedSlot, entry))
                     ItemIcon(entry.id, row.icon)
                     -- (an unfolded suffix: its words alone, under its item's name, no icon)
                     ShowIf(row.icon, not entry.sub)
@@ -4769,8 +4808,8 @@ function UI.RefreshWindow(rerank)
                     if up then
                         row.rank:SetText("")
                         row.source:SetText(UPGRADE .. string.format(L["lvl %d"], entry.level) .. "|r  " .. source)
-                        row.score:SetText(string.format("%s+%.1f|r", UPGRADE, entry.gain))
-                        row.rankText = UpgradeText(entry)
+                        row.score:SetText(string.format("%.1f", entry.score))
+                        row.rankText = UpgradeText(entry, selectedSlot)
                         row.upcoming:Show()
                     else
                         row.rank:SetText(ranks[i] and (ranks[i] .. ".") or "")

@@ -86,24 +86,4 @@ ns.Theme.RegisterSkin("elwynn", {
     -- sound/music/forever/mus_c_day_forest_1-3.mp3, their lengths measured)
     sound = { music = { { file = 8180778, length = 56.87 }, { file = 8180780, length = 73.09 },
         { file = 8180782, length = 65.52 } } },
-    -- Harvest, for Thanksgiving (on in this version; a later one drops it):
-    -- autumn leaves, a harvest garland, harvest things on the floor (a
-    -- turkey's tracks and feathers, corn, a pumpkin, gourds, wheat), and the
-    -- turkey itself wandering on the bottom bar. A switch there turns it off.
-    seasons = {
-        { key = "harvest", name = ns.L["Harvest"], art = {
-            emblem = { file = MEDIA .. "HarvestEmblem", size = 46, small = MEDIA .. "HarvestEmblemSmall" }, -- (autumn oak frame, red-brown)
-            leaves = { files = { MEDIA .. "HarvestLeaf1", MEDIA .. "HarvestLeaf2", MEDIA .. "HarvestLeaf3",
-                MEDIA .. "HarvestLeaf4" }, count = 12, size = 18, alpha = 0.85, far = 0.4, land = 0.35 },
-            check = { file = MEDIA .. "HarvestLeaf3", tilt = 45 },
-            star = { on = MEDIA .. "HarvestWishLeaf", off = MEDIA .. "HarvestWishLeafEmpty" }, -- (a maple leaf)
-            vine = { file = MEDIA .. "HarvestVine", size = 120 },
-            decals = { files = { MEDIA .. "HarvestDecal1", MEDIA .. "HarvestDecal2", MEDIA .. "HarvestDecal3",
-                MEDIA .. "HarvestDecal4", MEDIA .. "HarvestDecal5", MEDIA .. "HarvestDecal6" }, count = 3, size = 64 },
-            -- (the game's turkey, creature/turkey/turkey.m2, and its call;
-            -- the painted one if the model doesn't load)
-            walker = { model = 126278, sound = 562924, box = { 70, 56 }, zoom = 1, facing = -1.2,
-                file = MEDIA .. "Turkey", size = 46, speed = 14, trot = 70, run = 170 },
-        } },
-    },
 })

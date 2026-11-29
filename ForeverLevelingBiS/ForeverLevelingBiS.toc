@@ -20,7 +20,7 @@
 ## Title-ptBR: Forever Leveling BiS
 ## Notes-ptBR: O melhor equipamento de missões, masmorras e criação para a sua raça, classe, especialização e nível.
 ## Author: Thunder
-## Version: v1.7.1
+## Version: v1.7.2
 ## X-License: All Rights Reserved
 ## X-Curse-Project-ID: 1719370
 ## SavedVariables: ForeverLevelingBiSDB

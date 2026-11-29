@@ -2,7 +2,9 @@ local _, ns = ...
 
 -- My gear's Equip best (UI.lua): puts on the best of what you carry for your
 -- main spec, as item tooltips' "Best you have" finds it (ns.GetBestOwned),
--- wherever it beats what you wear. Left out: trinkets (their use and proc
+-- and while the bank is open, of what's in it too, wherever it beats what
+-- you wear (an item from the bank swaps places with the one it replaces).
+-- Left out: trinkets (their use and proc
 -- effects aren't scored), bag items that would bind to you when put on (you
 -- may want to sell or trade them; Equip best's hover lists them), and a
 -- two-hander while your off hand has no free bag slot to go to. The items go
@@ -125,9 +127,9 @@ function ns.EquipBestPlan(p)
     local worn = ns.GetEquipped(p)
     if not worn then return nil end
     local setups, armor = Setups(p), ns.db.classArmorOnly
-    local plan = Swaps(worn, ns.GetBestOwned(p, setups, armor, true))
+    local plan = Swaps(worn, ns.GetBestOwned(p, setups, armor, true, true))
     plan.p, plan.binds = p, {}
-    for _, s in ipairs(Swaps(worn, ns.GetBestOwned(p, setups, armor)).swaps) do
+    for _, s in ipairs(Swaps(worn, ns.GetBestOwned(p, setups, armor, false, true)).swaps) do
         if s.new.binds then plan.binds[#plan.binds + 1] = s end
     end
     return plan
@@ -177,10 +179,16 @@ local function IsItem(m, bag, slot, invSlot)
 end
 
 -- Where move `m`'s item is now: { done = true } in its slot already, { bag,
--- slot } or { invSlot } (worn elsewhere); nil when it's gone.
+-- slot } (in your bags, or in the bank while it's open) or { invSlot } (worn
+-- elsewhere); nil when it's gone.
 local function Locate(m)
     if IsItem(m, nil, nil, m.invSlot) then return { done = true } end
-    for bag = 0, NUM_BAG_SLOTS or 4 do
+    local bags = {}
+    for bag = 0, NUM_BAG_SLOTS or 4 do bags[#bags + 1] = bag end
+    if ns.BankOpen and ns.BankOpen() then
+        for _, bag in ipairs(ns.BankBags()) do bags[#bags + 1] = bag end
+    end
+    for _, bag in ipairs(bags) do
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
             if C_Container.GetContainerItemLink(bag, slot) and IsItem(m, bag, slot) then
                 return { bag = bag, slot = slot }

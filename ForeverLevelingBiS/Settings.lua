@@ -882,8 +882,7 @@ local function Create()
         panel.theme = W.Selector(body, {
             label = L["Theme"], width = BOX_INNER, scroller = Scroller, step = function() end,
             -- (each with its icon: Modern the addon's emblem, Classic its
-            -- obsidian one, a skin skin.icon or its own emblem (its season's
-            -- while that shows, for the skin in use); in the list
+            -- obsidian one, a skin skin.icon or its own emblem; in the list
             -- W.ShowPopup's, in the box 18 across before the name)
             options = function()
                 local theme = T.Get("theme")
@@ -900,7 +899,6 @@ local function Create()
                 Add("classic", L["Classic"], "Interface\\AddOns\\ForeverLevelingBiS\\Media\\Classic\\EmblemSmall")
                 for _, skin in ipairs(T.Skins()) do
                     local icon = skin.icon or (skin.emblem and (skin.emblem.small or skin.emblem.file))
-                    if not skin.icon and skin.emblem and skin.key == T.Theme() then icon = T.Emblem() end
                     Add(skin.key, skin.name, icon)
                 end
                 return list
@@ -919,7 +917,6 @@ local function Create()
             end,
         })
         panel.theme:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
-        T.OnSeason(function() panel.theme.Update() end) -- (the skin in use: its season's emblem or its own)
         local y = 40 + 12
         panel.scale = PercentSelector(body, "scale", L["Scale"], 0.7, 1.5, 0.05)
         panel.scale:SetPoint("TOPLEFT", body, "TOPLEFT", 0, -y)

@@ -70,7 +70,7 @@ ns.SETTINGS_TABS = {
 		key = "combat",
 		labelGlobal = "COMBAT",
 		label = "Combat",
-		compactLabel = "Compact equip lines",
+		compactLabel = "Compact and color item stat lines",
 		spellPowerSplit = true,
 	},
 	{
@@ -104,6 +104,7 @@ end
 -- name for spell schools, so that section is its "Damage" plus " extra". The alchemy tab has the primary stats'
 -- section, then the combat tab's. The misc tab has one section, which its name titles.
 ns.COLOR_GROUPS = {
+	{ key = "attributes", tab = "combat", labelGlobal = "STAT_CATEGORY_ATTRIBUTES", label = "Attributes" },
 	{ key = "attack", tab = "combat", labelGlobal = "STAT_CATEGORY_ATTACK", label = "Attack" },
 	{ key = "defense", tab = "combat", labelGlobal = "STAT_CATEGORY_DEFENSE", label = "Defense" },
 	{ key = "spell", tab = "combat", labelGlobal = "SPELLS", label = "Spells" },
@@ -140,6 +141,18 @@ end
 -- Potions', elixirs' and flasks' lines have kinds of their own, in their own tab, and so do scrolls' and other
 -- consumables'.
 ns.COLOR_KINDS = {
+	{
+		key = "itemStamina",
+		group = "attributes",
+		stat = "ITEM_MOD_STAMINA_SHORT",
+		sample = { 9 },
+	},
+	{
+		key = "itemIntellect",
+		group = "attributes",
+		stat = "ITEM_MOD_INTELLECT_SHORT",
+		sample = { 17 },
+	},
 	{
 		key = "attackPower",
 		group = "attack",
@@ -332,7 +345,7 @@ ns.COLOR_KINDS = {
 		sample = { 5, percent = true, stat = "KILL_EXPERIENCE" },
 	},
 	{
-		-- Primary stats and armor only come from Well Fed buffs: on items they are white lines
+		-- These colors are for Well Fed buffs; item attributes have separate kinds
 		key = "stamina",
 		group = "food",
 		stat = "ITEM_MOD_STAMINA_SHORT",
@@ -561,7 +574,7 @@ function ns.GetSampleLine(kind)
 	return ns.CompactLine(kind.key, value, name, stat and { stat }, kind.sample.percent, kind.sample.details)
 end
 
--- Same green as the game's own equip lines, so nothing changes until the user picks a color
+-- Same green as the game's own equip lines, kept for kinds outside the combat palette
 local EQUIP_GREEN = { r = 0, g = 1, b = 0 }
 
 ns.DEFAULTS = {
@@ -570,7 +583,43 @@ ns.DEFAULTS = {
 	language = "CLIENT",
 	-- Show spell power as spell damage and spell healing lines instead of its own line
 	splitSpellPower = false,
-	colors = {},
+	-- RGB channels are 0-255 values divided by 255, with hex colors alongside for customization
+	colors = {
+		-- Item attributes
+		itemStamina = { r = 255 / 255, g = 170 / 255, b = 102 / 255 }, -- #FFAA66
+		itemIntellect = { r = 102 / 255, g = 170 / 255, b = 255 / 255 }, -- #66AAFF
+		-- Attack
+		attackPower = { r = 255 / 255, g = 85 / 255, b = 85 / 255 }, -- #FF5555
+		attackPowerVs = { r = 255 / 255, g = 153 / 255, b = 68 / 255 }, -- #FF9944
+		rangedAttackPower = { r = 255 / 255, g = 204 / 255, b = 102 / 255 }, -- #FFCC66
+		feralAttackPower = { r = 255 / 255, g = 119 / 255, b = 170 / 255 }, -- #FF77AA
+		hitRating = { r = 255 / 255, g = 215 / 255, b = 0 / 255 }, -- #FFD700
+		critRating = { r = 255 / 255, g = 136 / 255, b = 0 / 255 }, -- #FF8800
+		weaponSkill = { r = 212 / 255, g = 180 / 255, b = 131 / 255 }, -- #D4B483
+		-- Defense
+		defense = { r = 85 / 255, g = 153 / 255, b = 255 / 255 }, -- #5599FF
+		dodgeRating = { r = 85 / 255, g = 238 / 255, b = 170 / 255 }, -- #55EEAA
+		parryRating = { r = 102 / 255, g = 221 / 255, b = 255 / 255 }, -- #66DDFF
+		blockRating = { r = 153 / 255, g = 153 / 255, b = 255 / 255 }, -- #9999FF
+		blockValue = { r = 187 / 255, g = 153 / 255, b = 255 / 255 }, -- #BB99FF
+		hp5 = { r = 255 / 255, g = 102 / 255, b = 153 / 255 }, -- #FF6699
+		-- Spells
+		spellPower = { r = 221 / 255, g = 102 / 255, b = 255 / 255 }, -- #DD66FF
+		spellDamage = { r = 187 / 255, g = 85 / 255, b = 238 / 255 }, -- #BB55EE
+		spellHealing = { r = 102 / 255, g = 255 / 255, b = 102 / 255 }, -- #66FF66
+		spellDamageVs = { r = 230 / 255, g = 214 / 255, b = 255 / 255 }, -- #E6D6FF
+		spellHitRating = { r = 255 / 255, g = 255 / 255, b = 136 / 255 }, -- #FFFF88
+		spellCritRating = { r = 255 / 255, g = 170 / 255, b = 238 / 255 }, -- #FFAAEE
+		spellPenetration = { r = 255 / 255, g = 68 / 255, b = 204 / 255 }, -- #FF44CC
+		mp5 = { r = 68 / 255, g = 136 / 255, b = 255 / 255 }, -- #4488FF
+		-- Spell schools
+		arcaneDamage = { r = 204 / 255, g = 136 / 255, b = 255 / 255 }, -- #CC88FF
+		fireDamage = { r = 255 / 255, g = 68 / 255, b = 34 / 255 }, -- #FF4422
+		frostDamage = { r = 136 / 255, g = 238 / 255, b = 255 / 255 }, -- #88EEFF
+		holyDamage = { r = 255 / 255, g = 244 / 255, b = 187 / 255 }, -- #FFF4BB
+		natureDamage = { r = 136 / 255, g = 204 / 255, b = 34 / 255 }, -- #88CC22
+		shadowDamage = { r = 153 / 255, g = 119 / 255, b = 221 / 255 }, -- #9977DD
+	},
 	-- Color sections collapsed in the settings window: COLOR_GROUPS key -> true
 	collapsedSections = {},
 	-- Tabs whose lines keep their original text in the tooltips: SETTINGS_TABS key -> true
@@ -578,7 +627,7 @@ ns.DEFAULTS = {
 	minimap = { angle = 200 },
 }
 for _, kind in ipairs(ns.COLOR_KINDS) do
-	ns.DEFAULTS.colors[kind.key] = EQUIP_GREEN
+	ns.DEFAULTS.colors[kind.key] = ns.DEFAULTS.colors[kind.key] or EQUIP_GREEN
 end
 
 local function IsColor(value)

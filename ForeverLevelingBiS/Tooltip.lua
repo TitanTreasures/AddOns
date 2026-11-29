@@ -116,6 +116,7 @@ function Tip.Profile(p, spec, setup)
     local out = {}
     for k, v in pairs(p) do out[k] = v end
     out.spec, out.setup = spec, setup
+    out.handSetup = nil -- (only for the weapon HandVerdict judges: State)
     return out
 end
 
@@ -492,15 +493,20 @@ local function State(p, source)
     states[key] = states[key] or Build(p)
     local s = not states[key].none and states[key] or nil
     if not (s and source and source ~= "worn") or s.noGear then return s end
-    local sourceKey = key .. "|" .. source
+    -- "bags": the hands it plays now, in the line's own setup (an off spec
+    -- entry's, else the window's for the spec; a weapon may be judged in
+    -- another of its setups, p.setup), so that setup is in the key too. With
+    -- p.handSetup (HandVerdict: a one-hander for a spec that holds none, a
+    -- lone "onehand"), the best of those hands or that one: an Arms line
+    -- with no two-hander has the one-hander you carry, not an empty hand.
+    local handSetup = source == "bags" and ns.GetWeaponSetupPref(Tip.Profile(p, p.spec, p.lineSetup))
+    local setups = { handSetup }
+    if handSetup and p.handSetup and p.handSetup ~= handSetup then setups[2] = p.handSetup end
+    local sourceKey = key .. "|" .. source .. (handSetup and ("|" .. table.concat(setups, "+")) or "")
     if not states[sourceKey] then
         local gear, missing
         if source == "bags" then
-            -- The hands it plays now: in the line's own setup (an off spec
-            -- entry's, else the window's for the spec; a weapon may be judged
-            -- in another, p.setup).
-            local own = Tip.Profile(p, p.spec, p.lineSetup)
-            gear, missing = ns.GetBestOwned(p, { ns.GetWeaponSetupPref(own) }, ns.db.classArmorOnly)
+            gear, missing = ns.GetBestOwned(p, setups, ns.db.classArmorOnly)
         else
             gear = ns.GetSetGear(p, source)
         end
@@ -739,10 +745,12 @@ end
 -- (r.best, r.delta), and its standing is in that setup's ranked list for the
 -- hand it wins in. A hand takes the weapon types the Weapons box ticks there
 -- (ns.SetupFits: a Subtlety rogue's main-hand dagger by default). When none of the
--- spec's setups uses the item, it is judged in another setup the class can
--- hold, against what you wear, with no standing (a shield for an Arms
--- warrior beside a lone one-hander; with no main hand, r.reason); r.reason
--- when none can. For gear you can wear only later
+-- spec's setups uses the item: a one-hander is judged as a main hand alone
+-- (below); anything else is r.reason ("Not for Two-hander": a shield for
+-- Arms), no gain. It used to be judged in any setup the class can hold, and
+-- a one-hander for an Arms line showed gains it would never wear it for:
+-- over an empty main hand (no two-hander carried), or as a dual-wield pair
+-- with your worn one-hander (player report, 11-28: Fish Gutter). For gear you can wear only later
 -- (r.unlock): the setups you'll have then, as a level 5 hunter's staff in the
 -- two-hander setup of level 10.
 local function HandVerdict(s, r, item, id, gainOnly, where) -- (where: Verdict's `at`)
@@ -753,14 +761,17 @@ local function HandVerdict(s, r, item, id, gainOnly, where) -- (where: Verdict's
     local setup, own = s.ranked.weapons.setup, true
     if not Fits(setup) then
         setup = nil
-        local spec = {}
-        for _, key in ipairs(ns.WeaponSetupOptions(at)) do spec[key] = true end
-        for _, key in ipairs(ns.WeaponSetupOptions(at, true)) do
+        for _, key in ipairs(ns.WeaponSetupOptions(at)) do
             if Fits(key) then
-                setup, own = key, spec[key] == true
+                setup = key
                 break
             end
         end
+        -- A one-hander none of them hold (Arms, a two-hander spec): a main
+        -- hand alone, against the hands you have (State, p.handSetup), with no
+        -- standing. An Arms warrior who holds only a one-hander still sees a
+        -- better one as an upgrade (5fe966f), a worse one as a loss.
+        if not setup and ns.SetupFits(at, "onehand", "main", item) then setup, own = "onehand", false end
     end
     if not setup then
         -- A setup holds it, but not as a weapon type its hands take (the
@@ -777,19 +788,14 @@ local function HandVerdict(s, r, item, id, gainOnly, where) -- (where: Verdict's
         return r
     end
     if setup ~= s.ranked.weapons.setup then
-        s = State(Tip.Profile(s.p, s.p.spec, setup), s.source)
+        local judged = Tip.Profile(s.p, s.p.spec, setup)
+        if not own then judged.handSetup = setup end
+        s = State(judged, s.source)
         if not s then return nil end
     end
     local fitsMain, fitsOff = ns.SetupFits(at, setup, "main", item), ns.SetupFits(at, setup, "off", item)
 
     local main, off = s.gear.mainhand and s.gear.mainhand[1], s.gear.offhand and s.gear.offhand[1]
-    -- An off hand the spec's setups don't use needs a one-hander to go beside:
-    -- with no main hand at all (an Arms line whose two-hander you don't carry),
-    -- it isn't filling an empty hand, it's not for the spec.
-    if not own and not fitsMain and not main then
-        r.reason = string.format(L["Not for %s"], ns.SpecLabel(s.p.spec, s.p.classFile))
-        return r
-    end
     if (main and not main.score) or (off and not off.score) then r.loading = true end
     local current = (main and main.score or 0) + (off and off.score or 0)
     local asMain, asOff = s.score(item, "mainhand"), s.score(item, "offhand")
@@ -892,6 +898,8 @@ end
 -- What to say about item `id` (Data/Items.lua shape `item`) for profile state
 -- `s`; nil for an item that isn't gear. r.cant (your class can't equip it at
 -- all) or r.reason (the profile's weapon setup doesn't use it) when it can't.
+-- r.lighter: armor lighter than the class's own with Settings' Armor type:
+-- Class type: its gain still shows, in grey, but it is no upgrade (Tip.Gain).
 -- With `gainOnly`, no standing (r.list, r.rank): the rankings aren't made.
 -- `at`: which copy of it this is (Held). `later`: gear you can wear only
 -- later keeps its gain whatever the tooltips' switch (Tip.LaterGain).
@@ -909,6 +917,7 @@ local function Verdict(s, item, id, gainOnly, at, later)
         r = SlotVerdict(s, r, item, id, gainOnly, at)
     end
     if not r or r.reason then return r end
+    if ns.db.classArmorOnly and ns.IsLighterArmor(item, s.p) then r.lighter = true end
     -- Nothing to compare with for another class, and gear you can't wear yet
     -- (a level 5 hunter's mail) isn't an upgrade over what you wear now,
     -- unless Higher-level gear is on (LaterOn): then its gain shows, in blue.
@@ -968,8 +977,8 @@ function Tip.Gain(id, link, p, at, later)
         return nil, Cached ~= nil and not Cached(id)
     end
     local r = Tip.Verdict(id, link, p, true, at, later)
-    if not r or r.cant or r.reason or (r.unlock ~= nil) ~= (later == true) then return nil end
-    if ns.db.classArmorOnly and ns.IsLighterArmor(item, p) then return nil end
+    -- (r.lighter: lighter armor with Armor type: Class type, Verdict)
+    if not r or r.cant or r.reason or r.lighter or (r.unlock ~= nil) ~= (later == true) then return nil end
     if r.worn then return 0 end
     if r.loading or not r.delta then return nil, true end
     -- Anything you can wear beats an empty slot, even with no stat the spec
@@ -1116,12 +1125,12 @@ local LOGO_SIZE = 14
 local HEADER = "|T" .. MEDIA .. "Icon:" .. LOGO_SIZE .. ":" .. LOGO_SIZE .. "|t" .. GAP
 
 local function IsBest(r)
-    return r.rank ~= nil and r.rank <= r.slots and not r.unlock
+    return r.rank ~= nil and r.rank <= r.slots and not r.unlock and not r.lighter
 end
 
 local function RowBar(r)
     if IsBest(r) then return Bar(1, BIS) end
-    if r.ratio and not r.unlock then return Bar(r.ratio, TierColor(r.ratio)) end
+    if r.ratio and not r.unlock and not r.lighter then return Bar(r.ratio, TierColor(r.ratio)) end
     return Bar(0, TRACK)
 end
 
@@ -1134,6 +1143,7 @@ end
 -- (`r` may be one hand's option of HandVerdict's, with its own rankLabel.)
 local function StandingText(r)
     if r.unlock then return Color(ORANGE, string.format(L["Usable at level %d"], r.unlock)) end
+    if r.lighter then return Color(GREY, L["Not class armor"]) end
     local label = r.rankLabel or r.label
     if IsBest(r) then
         return Color(BIS, L["Best in slot"]), r.rankLabel and Color(GREY, r.rankLabel)
@@ -1197,6 +1207,14 @@ local function ShortText(r, source, share, upSlot)
         return lvl .. GAP .. gain, hand
     end
     if r.worn then return Color(BLUE, HaveText(source)), r.wornLabel end
+    if r.lighter then
+        -- (Armor type: Class type: the gain in grey, no upgrade arrow; the main spec's row names why)
+        local why = upSlot and Color(GREY, L["Not class armor"]) or nil
+        if r.loading or not r.delta then return why or "" end
+        local gain = r.empty and (Icon("TipUp", GREY) .. " " .. Color(GREY, string.format("%+.1f", r.delta)))
+            or GainText(r.delta, base, GREY)
+        return why and (why .. GAP .. gain) or gain, hand
+    end
     if r.loading or not r.delta then return "" end
     if upSlot and (r.empty or r.delta >= UPGRADE) then
         return upSlot .. Color(GREEN, DeltaText(r.delta, base)), hand, true
@@ -1292,6 +1310,14 @@ local function Draw(tooltip, main, offs, plain, compact)
             else
                 Line(tooltip, INDENT .. GainText(r.delta, r.base, BLUE), VsText(r))
             end
+        elseif r.lighter and r.delta and not r.loading then
+            -- (Armor type: Class type: its gain in grey, a still arrow, no upgrade box)
+            if r.empty then
+                Line(tooltip, INDENT .. Icon("TipUp", GREY) .. " " .. Color(GREY, string.format("%+.1f", r.delta)),
+                    Color(GREY, L["Fills an empty slot"]))
+            else
+                Line(tooltip, INDENT .. GainText(r.delta, r.base, GREY), VsText(r))
+            end
         elseif r.empty then
             Line(tooltip, INDENT .. UP_SLOT .. Color(GREEN, string.format("%+.1f", r.delta)),
                 Color(GREY, L["Fills an empty slot"]))
@@ -1332,6 +1358,8 @@ local function Draw(tooltip, main, offs, plain, compact)
                 right = Color(ORANGE, string.format(L["lvl %d"], or_.unlock)) .. GAP .. right
             elseif or_.worn then
                 right = Color(BLUE, HaveText(o.source)) .. GAP .. right
+            elseif or_.lighter then
+                if or_.delta and not or_.loading then right = GainText(or_.delta, nil, GREY) .. GAP .. right end
             elseif or_.delta and not or_.loading then
                 right = GainText(or_.delta) .. GAP .. right
             end

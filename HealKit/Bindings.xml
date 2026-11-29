@@ -1,0 +1,11 @@
+<Bindings>
+  <!-- shows up in Options > Keybindings > AddOns -->
+  <!-- no header: Forever's list draws an addon header as an empty gap, so the names say HealKit -->
+  <Binding name="CLICK HealKitBuffButton:LeftButton" category="ADDONS"/>
+  <!-- opens or closes the HealKit window; no key by default -->
+  <Binding name="HEALKIT_TOGGLE" category="ADDONS">HealKit:ToggleConfig()</Binding>
+  <!-- hides or shows the frames; no key by default -->
+  <Binding name="HEALKIT_FRAMES" category="ADDONS">HealKit:ToggleFramesHidden()</Binding>
+  <!-- HealKit Debug: a screenshot + snapshot of this moment in the debug report; no key by default -->
+  <Binding name="HEALKIT_MARK" category="ADDONS">HealKit:DebugMark()</Binding>
+</Bindings>

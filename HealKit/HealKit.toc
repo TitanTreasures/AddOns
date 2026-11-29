@@ -1,0 +1,49 @@
+## Interface: 16001
+## Title: HealKit: Healing Frames
+## Notes: Healing frames for WoW Forever. Put your heals on your mouse buttons. /healkit to set up.
+## Author: Ozwald
+## Version: 1.17.3
+## X-Curse-Project-ID: 1740280
+## IconTexture: Interface\AddOns\HealKit\Media\Logo
+## AddonCompartmentFunc: HealKit_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: HealKit_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: HealKit_OnAddonCompartmentLeave
+## SavedVariables: HealKitDB, HealKitDebugDB
+## SavedVariablesPerCharacter: HealKitCharDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Locales.lua
+Core.lua
+Spells.lua
+Bindings.lua
+Macros.lua
+Auras.xml
+HoTs.lua
+FrameArt.lua
+FrameBars.lua
+FrameAuras.lua
+FrameCells.lua
+Frames.lua
+Important.lua
+LowMana.lua
+GroupLayouts.lua
+BuffHelper.lua
+BlizzardFrames.lua
+EditMode.lua
+Tabs.lua
+AboutData.lua
+Ledger.lua
+AboutTab.lua
+Search.lua
+Config.lua
+LayoutTab.lua
+BuffsTab.lua
+Minimap.lua
+Hints.lua
+Welcome.lua
+Showcase.lua
+Perf.lua
+Debug.lua

@@ -282,7 +282,7 @@ local function Summarize(quests)
     table.sort(later, function(a, b)
         local ea, eb = a.info.entry, b.info.entry
         if ea.level ~= eb.level then return ea.level < eb.level end
-        return ea.gain > eb.gain
+        return UI.AheadGain(a.info.key, ea) > UI.AheadGain(b.info.key, eb)
     end)
     return { now = now, later = later, quests = quests }
 end
@@ -438,8 +438,8 @@ local function Register(Draw)
             lib.ShowIf(b.glow, r.take == true)
             b.entry = r.info and r.info.entry
                 or { id = r.item, sources = ns.Items[r.item].sources, why = Why(r, x, p) }
-            b.rankText = r.info and r.info.upcoming and string.format(L["Upgrade at level %d: +%.1f"],
-                r.info.entry.level, r.info.entry.gain) or nil
+            b.rankText = r.info and r.info.upcoming and string.format(L["Upgrade at level %d: %+.1f"],
+                r.info.entry.level, UI.AheadGain(r.info.key, r.info.entry)) or nil
             b.extraLines = r.best and { L["Best pick of this quest's choices"] } or nil
             b:Show()
         end
@@ -448,7 +448,7 @@ local function Register(Draw)
             local e = top.info.entry
             if top.info.upcoming then
                 qp.name:SetText(SAME .. string.format(L["lvl %d"], e.level) .. "|r  " .. ItemText(top.item))
-                qp.gain:SetText(GAIN .. string.format("+%.1f", e.gain) .. "|r")
+                qp.gain:SetText(UI.AheadText(top.info.key, e))
             else
                 qp.name:SetText(ItemText(top.item))
                 qp.gain:SetText(top.gain and (GAIN .. string.format("+%.1f", top.gain) .. "|r")

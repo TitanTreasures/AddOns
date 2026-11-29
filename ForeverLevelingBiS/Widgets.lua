@@ -3495,184 +3495,6 @@ local function Sun(f, art, x0, x1, top0, bottom, floors, floorTop)
     Shine(0)
 end
 
--- A skin's walker (skin.walker): a creature wandering on the window's bottom
--- bar, its feet `y` up from the bottom, its middle between x0 and x1 across.
--- It walks to some spot, stands there a while, and walks on, turning to face
--- the way it goes. Clicked, it calls out (art.sound) and bolts off the bar:
--- out past the window's left edge (`left`, or its right one, `right`, behind
--- the buttons, when it is near the left already), cut off at the edge, and
--- walks back in from an edge a while later. It is the game's own model
--- (art.model, its walk (else its run) and stand animations, seen from the
--- side and a little from the front), wandering in short trots at art.trot,
--- which keeps its feet in step, or, if that never loads, the painted art
--- (art.file, facing left, mirrored going right; bobbing at each step) at
--- art.speed. Over the bar's board and rail, under the buttons; only moving
--- while the window shows (f.skinWalker.trot: the trot's speed, for /bis fx
--- walker). Returns SetOn(on, quiet): off, it bolts (quiet: is gone at once)
--- and stays away; on again, it walks back in. f.skinWalker (the model), its zoom,
--- x / y / z, facing (looking left) changed and Place() called, moves it
--- (/bis fx walker, dev addon).
-local ANIM_STAND, ANIM_WALK, ANIM_RUN = 0, 4, 5
-local function Walker(f, art, x0, x1, y, left, right)
-    local rnd, abs, sin, min, max = math.random, math.abs, math.sin, math.min, math.max
-    local w, h = art.box[1], art.box[2]
-    -- (the bar, edge to edge and as high as the creature: what shows of it)
-    local clip = CreateFrame("Frame", nil, f)
-    clip:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", left, y - 4)
-    clip:SetPoint("TOPRIGHT", f, "BOTTOMLEFT", right, y + h + 4)
-    if clip.SetClipsChildren then clip:SetClipsChildren(true) end
-    local body = CreateFrame("Button", nil, clip)
-    body:SetSize(w, h)
-    local outLeft, outRight = left - w / 2 - 4, right + w / 2 + 4 -- (where it is out of sight)
-    local function Level()
-        clip:SetFrameLevel(f:GetFrameLevel() + 1)
-        body:SetFrameLevel(f:GetFrameLevel() + 1)
-    end
-    f:HookScript("OnShow", Level)
-    Level()
-
-    local sprite = body:CreateTexture(nil, "ARTWORK")
-    sprite:SetTexture(art.file)
-    sprite:SetSize(art.size, art.size)
-    sprite:SetPoint("BOTTOM")
-    sprite:Hide()
-
-    local m = CreateFrame("PlayerModel", nil, body)
-    m:SetAllPoints()
-    m:EnableMouse(false)
-    if m.SetKeepModelOnHide then m:SetKeepModelOnHide(true) end
-    m.zoom, m.x, m.y, m.z = art.zoom or 1, art.x or 0, art.y or 0, art.z or 0
-    m.facing, m.alpha = art.facing or -1.2, 1
-    m.trot = art.trot or art.speed -- (the dev pad changes it, to match the feet)
-    local loaded, anim, turned = false, nil, nil -- (turned: the facing now)
-    local placedAt, placedBob, faced -- (where the body was last put, the facing last set: only changed as they change)
-    local noWalk = false -- (no walk animation: it wanders on its run)
-    local function Animate(id)
-        if id ~= anim and loaded and m.SetAnimation then
-            anim = id
-            m:SetAnimation(id)
-        end
-    end
-    function m.Place()
-        m:SetCamDistanceScale(1 / m.zoom)
-        m:SetPosition(m.x, m.y, m.z)
-        if turned then m:SetFacing(turned) end
-        faced = turned
-    end
-    m:SetScript("OnModelLoaded", function()
-        loaded, anim = true, nil -- (loading resets the camera and animation)
-        noWalk = m.HasAnimation and not m:HasAnimation(ANIM_WALK) or false
-        sprite:Hide()
-        m:Show()
-        m.Place()
-    end)
-    m:SetModel(art.model)
-    f.skinWalker = m
-
-    -- state: "stand", "walk" (to `goal`), "flee" (to `goal`, out of sight),
-    -- "gone" (until `wait` runs out, if it is on)
-    local x, dir, state, wait, goal, step = x0 + rnd() * (x1 - x0), rnd(2) == 1 and -1 or 1, "stand",
-        1 + rnd() * 2, nil, 0
-    local on, clock = true, 0
-    local function Call()
-        if art.sound and PlaySoundFile then PlaySoundFile(art.sound, "SFX") end
-    end
-    -- Off the bar: out the left, or the right when near the left already.
-    local function Flee()
-        state = "flee"
-        goal = (x - left > 120) and outLeft or outRight
-        dir = goal < x and -1 or 1
-    end
-    body:SetScript("OnClick", function()
-        if state == "flee" or state == "gone" then return end
-        Call()
-        Flee()
-    end)
-
-    local driver = CreateFrame("Frame", nil, f)
-    driver:SetScript("OnUpdate", function(_, elapsed)
-        local e = min(elapsed, 0.1)
-        clock = clock + e
-        -- (the painted art, until the model loads; for good after 3 seconds)
-        if not loaded and clock > 3 and not sprite:IsShown() then
-            m:Hide()
-            sprite:Show()
-        end
-        local speed = 0
-        if state == "stand" then
-            wait = wait - e
-            if wait <= 0 then
-                repeat goal = x0 + rnd() * (x1 - x0) until abs(goal - x) > 40
-                if loaded and not sprite:IsShown() and abs(goal - x) > 200 then -- (a short trot)
-                    goal = x + (goal > x and 1 or -1) * (80 + rnd() * 120)
-                end
-                state, dir = "walk", goal > x and 1 or -1
-            end
-        elseif state == "walk" or state == "flee" then
-            speed = state == "flee" and art.run or (loaded and not sprite:IsShown()) and m.trot or art.speed
-            x = x + dir * speed * e
-            if (goal - x) * dir <= 0 then
-                x = goal
-                if state == "flee" then
-                    state, wait = "gone", 8 + rnd() * 12
-                    body:Hide()
-                else
-                    state, wait = "stand", 2 + rnd() * 5
-                end
-            end
-        elseif state == "gone" and on then
-            wait = wait - e
-            if wait <= 0 then -- (back in from an edge)
-                x = rnd(2) == 1 and outLeft or outRight
-                dir = x < x0 and 1 or -1
-                goal = x0 + (0.2 + rnd() * 0.6) * (x1 - x0)
-                state, turned = "walk", nil
-                body:Show()
-                -- (a model hidden may have let go of its model: loaded again,
-                -- OnModelLoaded sets the camera and animation again)
-                if loaded then m:SetModel(art.model) end
-            end
-        end
-        if state == "gone" then return end
-
-        step = speed > 0 and step + e * 3.2 or 0
-        local bob = (sprite:IsShown() and speed > 0) and abs(sin(step * math.pi)) * 1.5 or 0
-        if x ~= placedAt or bob ~= placedBob then
-            placedAt, placedBob = x, bob
-            body:ClearAllPoints()
-            body:SetPoint("BOTTOM", f, "BOTTOMLEFT", x, y + bob)
-        end
-        if sprite:IsShown() then
-            if dir < 0 then sprite:SetTexCoord(0, 1, 0, 1) else sprite:SetTexCoord(1, 0, 0, 1) end
-        elseif loaded then
-            -- (turns through facing the front, quickly when bolting)
-            local want = dir < 0 and m.facing or -m.facing
-            turned = turned or want
-            local rate = (state == "flee" and 14 or 5) * e
-            turned = turned + max(-rate, min(rate, want - turned))
-            if turned ~= faced then
-                faced = turned
-                m:SetFacing(turned)
-            end
-            Animate((state == "flee" or state == "walk" and noWalk) and ANIM_RUN
-                or state == "walk" and ANIM_WALK or ANIM_STAND)
-        end
-    end)
-
-    return function(now, quiet)
-        on = now and true or false
-        if not on and quiet then -- (out of sight at once)
-            state = "gone"
-            body:Hide()
-        elseif not on and (state == "stand" or state == "walk") then
-            Call()
-            Flee()
-        elseif on and state == "gone" then
-            wait = math.min(wait, 0.5 + rnd())
-        end
-    end
-end
-
 local function SkinWindow(f, width, leftWidth, skin)
     local fr = skin.frame
     local bar, side = SkinFrame(f, fr), fr.rail
@@ -3831,74 +3653,31 @@ local function SkinWindow(f, width, leftWidth, skin)
         Cast("fall", dark, side, width - side, barTop - railH + 2) -- (the bottom rail's, on the bar's board)
     end
 
-    -- The emblem, corner piece, ground decals, leaves and walker: the skin's,
-    -- or its season's while that shows (T.SkinPart), swapped as the switch at
-    -- the bottom bar's left end turns it off and on.
-    local season = T.Season()
-    local seasonal = season and season.art or {}
-    local emblem = skin.emblem and f:CreateTexture(nil, "ARTWORK", nil, 7)
-    if emblem then emblem:SetPoint("CENTER", f, "TOPLEFT", 19, -19) end -- (a rounded square: 4 out past both edges at 46)
-    local function Emblem(art)
-        if not emblem then return end
-        emblem:SetTexture(art.file)
-        emblem:SetSize(art.size, art.size)
+    -- The emblem, corner piece, ground decals and leaves.
+    if skin.emblem then
+        local emblem = f:CreateTexture(nil, "ARTWORK", nil, 7)
+        emblem:SetPoint("CENTER", f, "TOPLEFT", 19, -19) -- (a rounded square: 4 out past both edges at 46)
+        emblem:SetTexture(skin.emblem.file)
+        emblem:SetSize(skin.emblem.size, skin.emblem.size)
     end
-    local vine = (skin.vine or seasonal.vine) and f:CreateTexture(nil, "ARTWORK")
-    if vine then
+    if skin.vine then
+        local vine = f:CreateTexture(nil, "ARTWORK")
         vine:SetTexCoord(1, 0, 0, 1)
         vine:SetPoint("TOPRIGHT", f, "TOPRIGHT", 6, 8)
+        vine:SetTexture(skin.vine.file)
+        vine:SetSize(skin.vine.size, skin.vine.size)
     end
-    local function Vine(art)
-        if not vine then return end
-        vine:SetShown(art ~= nil)
-        if art then
-            vine:SetTexture(art.file)
-            vine:SetSize(art.size, art.size)
-        end
+    if skin.decals then
+        Decals(f, skin.decals, { { side, divider }, { divider + fr.railV.size, width - side } },
+            bandY + railH, barTop + railH, skin.decals.dim or lift or 1)(skin.decals)
     end
-    local setDecals, setLeaves, setWalker
-    local decals = skin.decals or seasonal.decals
-    if decals then
-        setDecals = Decals(f, decals, { { side, divider }, { divider + fr.railV.size, width - side } },
-            bandY + railH, barTop + railH, decals.dim or lift or 1)
-    end
-    local leaves = skin.leaves or seasonal.leaves
     -- (they land on the rail under the selectors, or on the bottom one: their tops)
-    if leaves then
-        setLeaves = Leaves(f, leaves, side, width - side, bar, barTop,
-            { function() return bandY - 2 - bar end, function(h) return h - 2 end })
+    if skin.leaves then
+        Leaves(f, skin.leaves, side, width - side, bar, barTop,
+            { function() return bandY - 2 - bar end, function(h) return h - 2 end })(skin.leaves, true)
     end
     if skin.sun then Sun(f, skin.sun, side, width - side, bar, barTop, floors, bandY) end
     if skin.light then Light(f, skin.light, side, width - side, bar, barTop) end
-    -- (the switch at the bar's left end, its label as wide as it takes; the
-    -- walker right of it to well clear of the buttons on the right, which are
-    -- longer in some languages)
-    local walkFrom = side + 4
-    if season then
-        local switch = W.ToggleRow(f, 120, function() T.SetSeasonOn(not T.SeasonOn()) end)
-        switch.label:SetText(season.name)
-        switch:SetWidth(math.ceil(switch.label:GetStringWidth() or 0) + 52)
-        switch:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", side + 6, 17)
-        switch:SetFrameLevel(f:GetFrameLevel() + 3)
-        f.seasonSwitch = switch
-        walkFrom = side + 6 + switch:GetWidth() + 6
-    end
-    local walker = skin.walker or seasonal.walker
-    if walker then
-        setWalker = Walker(f, walker, walkFrom + walker.box[1] / 2, width - 380, 12, side, width - side)
-    end
-    -- (quiet: as the window is made, nothing bolting)
-    local function Season(on, quiet)
-        local function Part(key) return on and seasonal[key] or skin[key] end
-        Emblem(Part("emblem"))
-        Vine(Part("vine"))
-        if setDecals and Part("decals") then setDecals(Part("decals")) end
-        if setLeaves and Part("leaves") then setLeaves(Part("leaves"), quiet) end
-        if setWalker then setWalker(Part("walker") ~= nil, quiet) end
-        if f.seasonSwitch then f.seasonSwitch.Update(on) end
-    end
-    if season then T.OnSeason(Season) end
-    Season(T.SeasonOn(), true)
 
     local closeX, closeY = W.CornerButton()
     return {
