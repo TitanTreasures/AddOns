@@ -1,0 +1,9 @@
+
+BetterFishingDB = {
+["hideNamePlates"] = false,
+["autoLoot"] = true,
+["doubleClickSpeed"] = 0.2,
+["enhanceSoundsScale"] = 0.6,
+["doubleClickEnabled"] = false,
+["enhanceSounds"] = true,
+}

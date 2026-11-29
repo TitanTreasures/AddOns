@@ -1,0 +1,52 @@
+
+SpootsLootsDB = {
+["railGuide"] = "done",
+["welcome"] = true,
+["linger"] = 60,
+["quietChat"] = false,
+["luck"] = {
+},
+["locked"] = false,
+["v16"] = true,
+["hidePassed"] = true,
+["rollButtons"] = true,
+["minimapIcon"] = {
+["minimapPos"] = 170,
+["hide"] = false,
+},
+["emptyMode"] = "shrink",
+["showWish"] = true,
+["wishMark"] = true,
+["showLuck"] = true,
+["soundWarn"] = false,
+["autoShow"] = true,
+["scale"] = 0.85,
+["recapNotice"] = true,
+["wishStats"] = {
+},
+["minimap"] = true,
+["winAlpha"] = 1,
+["gearHint"] = true,
+["windowStyle"] = "rail",
+["iconSize"] = 1.1,
+["soundStart"] = false,
+["wish"] = {
+},
+["showSummary"] = true,
+["textSize"] = 1.15,
+["autoPost"] = false,
+["showRecap"] = true,
+["alpha"] = 0.85,
+["shrinkEmpty"] = true,
+["history"] = {
+["recorded"] = {
+},
+["runs"] = {
+},
+},
+["keepRuns"] = 20,
+["classColors"] = true,
+["wishGlow"] = true,
+["railCollapsed"] = false,
+["detail"] = "auto",
+}

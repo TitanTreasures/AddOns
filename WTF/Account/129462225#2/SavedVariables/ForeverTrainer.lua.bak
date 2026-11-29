@@ -1,0 +1,28 @@
+
+ForeverTrainerDB = {
+["characters"] = {
+["Player-6856-089D43CD"] = {
+["ignored"] = {
+},
+},
+["Player-6856-00BE483A"] = {
+["ignored"] = {
+},
+},
+},
+["dbVersion"] = 2,
+["debug"] = false,
+["settings"] = {
+["position"] = {
+"CENTER",
+"CENTER",
+-567.2073364257812,
+118.5523223876953,
+},
+["collapsed"] = {
+["KNOWN"] = true,
+["IGNORED"] = true,
+},
+["chatReminders"] = true,
+},
+}

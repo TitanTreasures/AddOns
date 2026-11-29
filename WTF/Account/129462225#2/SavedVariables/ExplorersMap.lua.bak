@@ -1,0 +1,19 @@
+
+ExplorersMapDB = {
+["hideDungeons"] = false,
+["guideArrow"] = false,
+["zoneOnly"] = false,
+["color"] = 1,
+["colorMode"] = "single",
+["continentOnly"] = false,
+["minimap"] = true,
+["showFound"] = false,
+["announce"] = true,
+["custom"] = {
+},
+["sort"] = 1,
+["pins"] = true,
+["angle"] = -163.7059575317242,
+["lang"] = "eng",
+["size"] = 2,
+}

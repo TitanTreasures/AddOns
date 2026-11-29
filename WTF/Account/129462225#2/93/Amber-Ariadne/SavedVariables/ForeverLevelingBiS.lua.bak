@@ -1,0 +1,4 @@
+
+ForeverLevelingBiSChar = {
+["key"] = "Amber Ariadne-",
+}

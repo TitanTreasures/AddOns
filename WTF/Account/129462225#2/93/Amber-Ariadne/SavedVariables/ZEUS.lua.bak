@@ -1,0 +1,56 @@
+
+ZEUSDB = {
+["instantBuffBack"] = false,
+["levelOrder"] = "low",
+["skipLevelOne"] = true,
+["minimap"] = {
+["minimapPos"] = 220,
+},
+["priorities"] = {
+},
+["lowerRanks"] = false,
+["zeusEnabled"] = false,
+["protectBuffs"] = false,
+["skipAFK"] = true,
+["enabled"] = {
+["intellect"] = true,
+["shadow"] = true,
+["breath"] = true,
+["kings"] = true,
+["wisdom"] = true,
+["waterbreathing"] = true,
+["spirit"] = true,
+["fortitude"] = true,
+["detect"] = true,
+["mark"] = true,
+["waterwalking"] = true,
+["might"] = true,
+["thorns"] = true,
+},
+["showQueue"] = false,
+["hinted"] = true,
+["refresh"] = 25,
+["dualEdge"] = true,
+["ranks"] = {
+},
+["blockers"] = {
+},
+["memory"] = {
+},
+["priorityVersion"] = 2,
+["buffReports"] = {
+["unmeasured"] = {
+[20782] = 1,
+},
+["seconds"] = {
+[20782] = 3600,
+},
+["schema"] = 2,
+["spells"] = {
+[19740] = 3600,
+},
+},
+["sortBy"] = "level",
+["trackGivers"] = true,
+["pvp"] = true,
+}

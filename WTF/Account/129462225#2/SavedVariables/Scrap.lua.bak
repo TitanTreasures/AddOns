@@ -1,0 +1,13 @@
+
+Scrap_Sets = {
+["repair"] = false,
+["latest"] = {
+},
+["safe"] = true,
+["list"] = {
+},
+["destroy"] = false,
+["sell"] = true,
+["learn"] = false,
+["tutorial"] = 3,
+}

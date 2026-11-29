@@ -1,0 +1,36 @@
+
+DCI_DB = {
+["Auto_Loot"] = true,
+["UseAuctionPrices"] = true,
+["IgnoredItems"] = {
+},
+["SubtractAuctionCut"] = true,
+["Auto_Trade"] = true,
+["HideWindowTitle"] = false,
+["AuctionGreyUnderVendor"] = true,
+["CompareByPrice"] = 3,
+["Auto_QuestAccept"] = true,
+["Minimap"] = {
+["hide"] = false,
+},
+["Auto_QuestComplete"] = true,
+["FollowLootWindow"] = false,
+["Auto_Mail"] = true,
+["HideBronzeTheme"] = false,
+["MaxQuality"] = 2,
+["LowSlotsThreshold"] = 0,
+["AuctionPriceHidePoorQuality"] = true,
+["Auto_Roll"] = true,
+["Auto_LowSlots"] = false,
+["Auto_Inventory"] = false,
+["ShowFullStackValues"] = false,
+["ShowBothPrices"] = false,
+["AllowInCombat"] = true,
+["Auto_Vendor"] = true,
+["HideSoulbound"] = true,
+}
+DCI_CharDB = {
+["IgnoredItems"] = {
+},
+["schemaVersion"] = 1,
+}

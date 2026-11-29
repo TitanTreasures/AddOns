@@ -1,0 +1,628 @@
+
+MATAB = {
+["PROFILES"] = {
+["DEFAULT"] = {
+["ELES"] = {
+["POINTS"] = {
+["EssentialCooldownViewer"] = {
+["AN"] = "CENTER",
+["PY"] = -130,
+["PX"] = 0.0001010894775390625,
+["RE"] = "CENTER",
+},
+["MALock"] = {
+["RE"] = "TOPRIGHT",
+["PY"] = -70,
+["PX"] = -140,
+["AN"] = "TOPRIGHT",
+},
+["ExpansionLandingPageMinimapButton"] = {
+},
+},
+["SIZES"] = {
+["EssentialCooldownViewer"] = {
+["SH"] = 45,
+["SW"] = 304,
+},
+},
+["OPTIONS"] = {
+["SHOWMINIMAPBUTTON"] = {
+["ENABLED"] = false,
+},
+["GAMETOOLTIP"] = {
+["ENABLED"] = false,
+},
+["MINIMAP"] = {
+["ENABLED"] = false,
+},
+["LOSSOFCONTROLFRAME"] = {
+["ENABLED"] = false,
+},
+["TIMERTRACKER1"] = {
+["ENABLED"] = false,
+},
+["MINIMAPBUTTONBAG"] = {
+["ENABLED"] = false,
+},
+["BONUSROLLFRAME"] = {
+["ENABLED"] = false,
+},
+["RAIDBOSSEMOTEFRAME"] = {
+["ENABLED"] = false,
+},
+["ARCHEOLOGYDIGSITEPROGRESSBAR"] = {
+["ENABLED"] = false,
+},
+["MICROMENU"] = {
+["ENABLED"] = false,
+},
+["PLAYERFRAMEGROUPINDICATOR"] = {
+["ENABLED"] = false,
+},
+["BAGS"] = {
+["ENABLED"] = false,
+},
+["TARGETFRAMESPELLBAR"] = {
+["ENABLED"] = false,
+},
+["DURABILITY"] = {
+["ENABLED"] = false,
+},
+["PROMPTEDBINDINGFOOTER"] = {
+["ENABLED"] = false,
+},
+["VEHICLESEATINDICATOR"] = {
+["ENABLED"] = false,
+},
+["FOCUSFRAMEBUFFMOVER"] = {
+["ENABLED"] = false,
+},
+["UIWIDGETTOPCENTER"] = {
+["ENABLED"] = false,
+},
+["TALKINGHEAD"] = {
+["ENABLED"] = false,
+},
+["TARGETFRAMENAMEBACKGROUND"] = {
+["ENABLED"] = false,
+},
+["CASTINGBARTIMER"] = {
+["ENABLED"] = false,
+},
+["BOSSTARGETFRAMECONTAINER"] = {
+["ENABLED"] = false,
+},
+["SCALEFRAMES"] = {
+["ENABLED"] = true,
+},
+["CHATBUTTONFRAME7"] = {
+["ENABLED"] = false,
+},
+["CHATBUTTONFRAME2"] = {
+["ENABLED"] = false,
+},
+["TARGETOFTARGETFRAME"] = {
+["ENABLED"] = false,
+},
+["CHATBUTTONFRAME3"] = {
+["ENABLED"] = false,
+},
+["QUESTITEMSANCHOR"] = {
+["ENABLED"] = false,
+},
+["ACTIONBAR3"] = {
+["ENABLED"] = false,
+},
+["FRAMESKEYSCALE"] = {
+["ENABLED"] = false,
+},
+["QUESTTIMERFRAME"] = {
+["ENABLED"] = false,
+},
+["ACTIONBARS"] = {
+},
+["FOCUSFRAMESPELLBAR"] = {
+["ENABLED"] = false,
+},
+["TARGETOFFOCUSFRAME"] = {
+["ENABLED"] = false,
+},
+["BOSSBANNER"] = {
+["ENABLED"] = false,
+},
+["LEAVEVEHICLE"] = {
+["ENABLED"] = false,
+},
+["GROUPLOOTCONTAINER"] = {
+["ENABLED"] = false,
+},
+["STATICPOPUP"] = {
+["ENABLED"] = false,
+},
+["STANCEBARANCHOR"] = {
+["ENABLED"] = false,
+},
+["CHATBUTTONFRAME5"] = {
+["ENABLED"] = false,
+},
+["CHATBUTTONFRAME6"] = {
+["ENABLED"] = false,
+},
+["FOCUSFRAMETOTDEBUFFMOVER"] = {
+["ENABLED"] = false,
+},
+["TARGETFRAMETOTDEBUFFMOVER"] = {
+["ENABLED"] = false,
+},
+["ACTIONBAR8"] = {
+["ENABLED"] = false,
+},
+["GAMEPADACTIONBAR"] = {
+["ENABLED"] = false,
+},
+["MOVESMALLBAGS"] = {
+["ENABLED"] = false,
+},
+["ENDCAPS"] = {
+["ENABLED"] = false,
+},
+["BATTLEFIELDMAPFRAME"] = {
+["ENABLED"] = false,
+},
+["COMBOFRAME"] = {
+["ENABLED"] = false,
+},
+["CHATBUTTONFRAME4"] = {
+["ENABLED"] = false,
+},
+["CHATTAB"] = {
+["ENABLED"] = false,
+},
+["CHAT1"] = {
+["ENABLED"] = false,
+},
+["TARGETFRAMETOTBUFFMOVER"] = {
+["ENABLED"] = false,
+},
+["EXTRAABILITYCONTAINER"] = {
+["ENABLED"] = false,
+},
+["QUESTTRACKER"] = {
+["ENABLED"] = false,
+},
+["FOCUSFRAMETOTBUFFMOVER"] = {
+["ENABLED"] = false,
+},
+["UtilityCooldownViewer"] = {
+["ENABLED"] = false,
+},
+["TOTEMFRAME"] = {
+["ENABLED"] = false,
+},
+["ACTIONBAR6"] = {
+["ENABLED"] = false,
+},
+["CHAT8"] = {
+["ENABLED"] = false,
+},
+["CHAT6"] = {
+["ENABLED"] = false,
+},
+["SPELLACTIVATIONOVERLAYFRAME"] = {
+["ENABLED"] = false,
+},
+["PETBAR"] = {
+["ENABLED"] = false,
+},
+["ACTIONBAR2"] = {
+["ENABLED"] = false,
+},
+["ACTIONBAR5"] = {
+["ENABLED"] = false,
+},
+["MainStatusTrackingBarContainer"] = {
+["ENABLED"] = false,
+},
+["PLAYERLEVELTEXT"] = {
+["ENABLED"] = false,
+},
+["ROLEPOLLPOPUP"] = {
+["ENABLED"] = false,
+},
+["SAVEFRAMEPOSITION"] = {
+["ENABLED"] = true,
+},
+["CHATBUTTONFRAME1"] = {
+["ENABLED"] = false,
+},
+["COMPACTARENAFRAME"] = {
+["ENABLED"] = false,
+},
+["MACombatText"] = {
+["ENABLED"] = false,
+},
+["UIERRORSFRAME"] = {
+["ENABLED"] = false,
+},
+["ExpansionLandingPageMinimapButton"] = {
+["ENABLED"] = false,
+},
+["ACTIONBAR4"] = {
+["ENABLED"] = false,
+},
+["LOCKWINDOWS"] = {
+["ENABLED"] = false,
+},
+["MALOCK"] = {
+["ENABLED"] = false,
+},
+["UIWIDGETBELOWMINIMAP"] = {
+["ENABLED"] = false,
+},
+["MAFPSFrame"] = {
+["ENABLED"] = false,
+},
+["CHATBUTTONFRAME10"] = {
+["ENABLED"] = false,
+},
+["MIRRORTIMER1"] = {
+["ENABLED"] = false,
+},
+["POWERBAR"] = {
+["ENABLED"] = false,
+},
+["TARGETFRAMEBUFFMOVER"] = {
+["ENABLED"] = false,
+},
+["SCALELOOTFRAME"] = {
+["ENABLED"] = false,
+},
+["GAMETOOLTIP_ONCURSOR_NOTINCOMBAT"] = {
+["ENABLED"] = false,
+},
+["PARTYMEMBERFRAMES"] = {
+["ENABLED"] = false,
+},
+["CHATBUTTONFRAME9"] = {
+["ENABLED"] = false,
+},
+["CHATQUICKJOIN"] = {
+["ENABLED"] = false,
+},
+["EventToastManagerFrame"] = {
+["ENABLED"] = false,
+},
+["MOVEFRAMES"] = {
+["ENABLED"] = true,
+},
+["BNToastFrame"] = {
+["ENABLED"] = false,
+},
+["BuffBarCooldownViewer"] = {
+["ENABLED"] = false,
+},
+["ACTIONBAR7"] = {
+["ENABLED"] = false,
+},
+["DISABLEMOVEMENT"] = {
+["ENABLED"] = false,
+},
+["TARGETFRAME"] = {
+["ENABLED"] = false,
+},
+["FRAMESKEYRESET"] = {
+["ENABLED"] = false,
+},
+["ALERTFRAME"] = {
+["ENABLED"] = false,
+},
+["CLAMPWINDOWTOSCREEN"] = {
+["ENABLED"] = true,
+},
+["ZONEABILITYFRAME"] = {
+["ENABLED"] = false,
+},
+["BLIZZARDACTIONBUTTONSART"] = {
+["ENABLED"] = false,
+},
+["CHAT5"] = {
+["ENABLED"] = false,
+},
+["GAMETOOLTIP_ONCURSOR"] = {
+["ENABLED"] = false,
+},
+["CHAT10"] = {
+["ENABLED"] = false,
+},
+["SNAPTOELEMENTS"] = {
+["ENABLED"] = true,
+},
+["COMPACTRAIDFRAMECONTAINER"] = {
+["ENABLED"] = false,
+},
+["HIDEHIDDENFRAMES"] = {
+["ENABLED"] = false,
+},
+["CHATBUTTONFRAME8"] = {
+["ENABLED"] = false,
+},
+["CASTINGBAR"] = {
+["ENABLED"] = false,
+},
+["GHOSTFRAME"] = {
+["ENABLED"] = false,
+},
+["FOCUSFRAMEDEBUFFMOVER"] = {
+["ENABLED"] = false,
+},
+["SAVEFRAMESCALE"] = {
+["ENABLED"] = true,
+},
+["BUFFS"] = {
+["ENABLED"] = false,
+},
+["CHATEDITBOX"] = {
+["ENABLED"] = false,
+},
+["ARENAENEMYFRAMESCONTAINER"] = {
+["ENABLED"] = false,
+},
+["CHAT4"] = {
+["ENABLED"] = false,
+},
+["TARGETFRAMEDEBUFFMOVER"] = {
+["ENABLED"] = false,
+},
+["SecondaryStatusTrackingBarContainer"] = {
+["ENABLED"] = false,
+},
+["FOCUSFRAME"] = {
+["ENABLED"] = false,
+},
+["COMPACTRAIDFRAMEMANAGER"] = {
+["ENABLED"] = false,
+},
+["PLAYERFRAME"] = {
+["ENABLED"] = false,
+},
+["CHAT2"] = {
+["ENABLED"] = false,
+},
+["FRAMESKEYDRAG"] = {
+["ENABLED"] = false,
+},
+["MINIMAPFLAG"] = {
+["ENABLED"] = false,
+},
+["TICKETSTATUSFRAME"] = {
+["ENABLED"] = false,
+},
+["DEBUFFS"] = {
+["ENABLED"] = false,
+},
+["READYCHECKLISTENERFRAME"] = {
+["ENABLED"] = false,
+},
+["UIWIDGETPOWERBAR"] = {
+["ENABLED"] = false,
+},
+["QUEUESTATUSBUTTON"] = {
+["ENABLED"] = false,
+},
+["CHAT3"] = {
+["ENABLED"] = false,
+},
+["OVERRIDEACTIONBAR"] = {
+["ENABLED"] = false,
+},
+["ENCOUNTERBAR"] = {
+["ENABLED"] = false,
+},
+["CHAT9"] = {
+["ENABLED"] = false,
+},
+["QUEUESTATUSFRAME"] = {
+["ENABLED"] = false,
+},
+["BuffIconCooldownViewer"] = {
+["ENABLED"] = false,
+},
+["MAPROFILES"] = {
+["ENABLED"] = false,
+},
+["MOVELOOTFRAME"] = {
+["ENABLED"] = true,
+},
+["OBJECTIVETRACKERBONUSBANNERFRAME"] = {
+["ENABLED"] = false,
+},
+["PETFRAMEHAPPINESS"] = {
+["ENABLED"] = false,
+},
+["ZONETEXTFRAME"] = {
+["ENABLED"] = false,
+},
+["ACTIONBAR1"] = {
+["ENABLED"] = false,
+},
+["MAPETFRAME"] = {
+["ENABLED"] = false,
+},
+["POSSESSBAR"] = {
+["ENABLED"] = false,
+},
+["PARTYFRAME"] = {
+["ENABLED"] = false,
+},
+["CHAT7"] = {
+["ENABLED"] = false,
+},
+["TargetFrameNumericalThreat"] = {
+["ENABLED"] = false,
+},
+["EssentialCooldownViewer"] = {
+["Hide"] = false,
+["ALPHAINCOMBAT"] = 1,
+["STRATA"] = "",
+["ENABLED"] = false,
+},
+},
+},
+["FRAMES"] = {
+["POINTS"] = {
+["ProfessionsFrame"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 387,
+["PX"] = 51,
+["RE"] = "BOTTOMLEFT",
+},
+["ClassTrainerFrame"] = {
+},
+["AddonList"] = {
+},
+["CommunitiesFrame"] = {
+},
+["GameMenuFrame"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 266,
+["RE"] = "BOTTOMLEFT",
+["PX"] = 1152,
+},
+["ItemRefTooltip"] = {
+},
+["CharacterFrame"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 490,
+["PX"] = 63,
+["RE"] = "BOTTOMLEFT",
+},
+["MailFrame"] = {
+},
+["LFGParentFrame"] = {
+},
+["ChatConfigFrame"] = {
+},
+["TaxiFrame"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 386,
+["RE"] = "BOTTOMLEFT",
+["PX"] = 89,
+},
+["GossipFrame"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 588,
+["RE"] = "BOTTOMLEFT",
+["PX"] = 16,
+},
+["MerchantFrame"] = {
+},
+["StaticPopup1"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 887,
+["RE"] = "BOTTOMLEFT",
+["PX"] = 1229,
+},
+["PlayerSpellsFrame"] = {
+},
+["LootFrame"] = {
+},
+["CalendarFrame"] = {
+},
+["CooldownViewerSettings"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 160,
+["PX"] = 312,
+["RE"] = "BOTTOMLEFT",
+},
+["AuctionHouseFrame"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 325,
+["PX"] = 640,
+["RE"] = "BOTTOMLEFT",
+},
+["SocialUIFrame"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 245,
+["RE"] = "BOTTOMLEFT",
+["PX"] = 114,
+},
+["QuestFrame"] = {
+["AN"] = "BOTTOMLEFT",
+["PY"] = 485,
+["RE"] = "BOTTOMLEFT",
+["PX"] = 16,
+},
+["TradeFrame"] = {
+},
+["LegacySystemFrame"] = {
+},
+["SettingsPanel"] = {
+["AN"] = "BOTTOMLEFT",
+["RE"] = "BOTTOMLEFT",
+["PY"] = 169,
+["PX"] = 745,
+},
+},
+["SIZES"] = {
+["ProfessionsFrame"] = {
+},
+["ClassTrainerFrame"] = {
+},
+["AddonList"] = {
+},
+["CommunitiesFrame"] = {
+},
+["GameMenuFrame"] = {
+},
+["ItemRefTooltip"] = {
+},
+["CharacterFrame"] = {
+},
+["MailFrame"] = {
+},
+["LFGParentFrame"] = {
+},
+["ChatConfigFrame"] = {
+},
+["TaxiFrame"] = {
+},
+["GossipFrame"] = {
+},
+["MerchantFrame"] = {
+},
+["StaticPopup1"] = {
+},
+["PlayerSpellsFrame"] = {
+},
+["LootFrame"] = {
+},
+["CalendarFrame"] = {
+},
+["CooldownViewerSettings"] = {
+},
+["AuctionHouseFrame"] = {
+["SCALE"] = 1.004,
+},
+["SocialUIFrame"] = {
+},
+["QuestFrame"] = {
+},
+["TradeFrame"] = {
+},
+["LegacySystemFrame"] = {
+},
+["SettingsPanel"] = {
+},
+},
+},
+},
+},
+["VERSION"] = 2,
+["SHAREDSETTINGS"] = {
+["D4MMBTNALWAYSSHOW"] = 0,
+},
+["TIPSSEEN"] = true,
+["MoveAny"] = {
+},
+["minimapPos"] = 0,
+}

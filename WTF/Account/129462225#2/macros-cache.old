@@ -1,0 +1,72 @@
+VER 3 0000000000000004 "." "134400"
+#Showtooltip
+/cast [noform:3] !Cat Form
+/cast [form:3] Feral Charge (Cat)
+END
+VER 3 0000000000000005 "." "134400"
+#ShowToolTip
+/cast [form:3] Prowl
+/cast [form:1] Growl
+/cast [form:5] Moonfire
+END
+VER 3 0000000000000006 "." "134400"
+#ShowToolTip
+/cast [form:3] Dash
+/cast [noform] Travel Form
+/cast [form:1] Feral Charge (Bear)
+END
+VER 3 0000000000000009 "." "134400"
+#showtooltip Ravage
+/cast Elune's Light
+/cast Ravage
+END
+VER 3 0000000000000008 "." "134400"
+END
+VER 3 000000000000000A "." "134400"
+#showtooltip Ferocious Bite
+/cast Ferocious Bite
+/cast Ravage
+END
+VER 3 0000000000000007 "." "134400"
+#showtooltip
+/cancelform [swimming,noform:2][noswimming,indoors,noform:3][noswimming,outdoors,noform:4]
+/cast [swimming] Aquatic Form; [indoors] Cat Form; Striped Nightsaber
+END
+VER 3 000000000000000B "." "134400"
+#showtooltip
+/cast [stealth] Elune's Light
+/cast [stealth] Ravage; Claw
+END
+VER 3 000000000000000C "." "134400"
+#showtooltip
+/cast [stealth] Pounce; Rake
+END
+VER 3 000000000000000D "." "134400"
+#showtooltip Nature's Swiftness
+/cast Elune's Light
+/cast Nature's Swiftness
+END
+VER 3 000000000000000F "." "134400"
+/cleartarget
+/targetexact Auctioneer Jaxon
+/cleartarget [dead][noexists]
+END
+VER 3 0000000000000010 "ForeverFish Cast" "134400"
+/cast Fishing
+END
+VER 3 0000000000000003 "m" "134400"
+/tar Salt Flats Scavenger
+/cast moonfire
+END
+VER 3 0000000000000001 "RXPTargeting" "Ability_eyeoftheowl"
+/targetexact Jalinda Sprig
+/tm !7
+/targetlasttarget [dead]
+END
+VER 3 000000000000000E "TSMMacro" "Achievement_Faction_GoldenLotus"
+/click TSMAuctioningBtn
+/click TSMShoppingBuyoutBtn
+/click TSMSniperBtn
+/click TSMCraftingBtn
+/click TSMVendoringSellAllButton
+END

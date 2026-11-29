@@ -1,0 +1,21 @@
+
+g_auctionHouseFilters = {
+["maxLevel"] = 44,
+["minLevel"] = 40,
+["filters"] = {
+false,
+false,
+false,
+false,
+nil,
+false,
+false,
+true,
+true,
+true,
+true,
+true,
+},
+}
+g_activeBidAuctionIDs = {
+}

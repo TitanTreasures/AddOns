@@ -1,0 +1,18 @@
+
+XPBubblesDB = {
+["hideBlizzard"] = false,
+["point"] = "CENTER",
+["announceSay"] = true,
+["scale"] = 1,
+["shown"] = true,
+["previewMode"] = false,
+["hideMounted"] = false,
+["y"] = -40,
+["displayMode"] = "xp",
+["announceEmote"] = true,
+["relativePoint"] = "CENTER",
+["x"] = 0,
+["hideInCombat"] = false,
+["showBubbles"] = true,
+["announceGuild"] = false,
+}

@@ -1,0 +1,36 @@
+
+ForeverQuestTintDB = {
+["tint"] = {
+0.6,
+0.9,
+0.95,
+},
+["marker"] = true,
+["showLogo"] = false,
+["markerAtStart"] = false,
+["objectiveColor"] = {
+0.6,
+0.9,
+0.95,
+},
+["markerUseTint"] = true,
+["markerGap"] = 0,
+["markerSymbol"] = "∞",
+["topAlpha"] = 0,
+["showTint"] = true,
+["markerIcon"] = true,
+["alpha"] = 1,
+["markerOffset"] = 0,
+["height"] = 0.6,
+["markerHeight"] = 8,
+["trackerLogo"] = false,
+["objectiveUseTint"] = true,
+["objectiveTint"] = false,
+["markerColor"] = {
+0.6,
+0.9,
+0.95,
+},
+["markerOffsetRelative"] = true,
+["questieTint"] = true,
+}
