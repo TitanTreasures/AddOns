@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: Profession Cooldown Tracker Forever
+## Notes: Tracks long profession cooldowns across all your characters
+## Author: Jensok
+## Version: 1.31
+## IconTexture: Interface\AddOns\ProfessionCooldownTrackerForever\icon
+## SavedVariables: ProfessionCooldownTrackerForeverDB
+
+Spells.lua
+Core.lua
+Config.lua

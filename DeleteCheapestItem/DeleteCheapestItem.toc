@@ -1,7 +1,7 @@
 ## Interface: 11509, 20506, 50504, 16001
 ## IconTexture: Interface\AddOns\DeleteCheapestItem\Media\icon
 ## Title: DeleteCheapestItem Reloaded
-## Version: v1.12.0
+## Version: v1.13.0
 ## Notes: Find the least valuable bag stacks to delete or sell when your inventory is full.
 ## Author: Sander Vispoel (sandervspl)
 ## X-Credits: Original addon by <Night Shift> Suey; previous CurseForge maintainer CriitzLeFleur
@@ -22,5 +22,6 @@ Localization.lua
 Gamepad.lua
 Profiles.lua
 ProfileUI.lua
+SoulShards.lua
 DeleteCheapestItem.lua
 Broker.lua

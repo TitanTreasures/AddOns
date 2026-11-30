@@ -29,10 +29,21 @@ function ns.PrepareReminderProfile(force)
         local settings = character.settings
         for _, key in ipairs(reminderFlags) do settings[key] = key == "food" or key == "sleepingBag" or key == "campTent" or key == "classBuffs" end
         settings.sound, settings.chat, settings.hideResting = false, false, true
-        settings.point, settings.scale = { "BOTTOM", "BOTTOM", 0, 285 }, 1
+        settings.point, settings.scale = { "TOP", "TOP", 0, -80 }, 1
         settings.warnSeconds = 0
         settings.rules = settings.rules or {}
         for _, key in ipairs(gearRules) do settings.rules[key] = false end
+    end
+    local character = ForeverReminderCharDB
+    if engine and engine.mynameRealm == "Cedric Twigory" and character and character.druidMinimalConfigured
+        and character.settings and not character.druidMinimalTopReminder and DruidMinimalDB and DruidMinimalDB.state ~= "restored" then
+        DruidMinimalDB.reminderPointBackup = copy(character.settings.point)
+        character.settings.point = { "TOP", "TOP", 0, -80 }
+        character.druidMinimalTopReminder = true
+        if ForeverReminderFrame then
+            ForeverReminderFrame:ClearAllPoints()
+            ForeverReminderFrame:SetPoint("TOP", UIParent, "TOP", 0, -80)
+        end
     end
 end
 ns.PrepareReminderProfile(false)
@@ -91,8 +102,39 @@ local function icons(hide)
     end
 end
 
+function ns.ConfigureGiftBuff(force)
+    if not enabled() or InCombatLockdown() then return end
+    local db = DruidMinimalDB
+    if force or db.giftBuffRevision ~= 2 then
+        db.giftBuffBackup = db.giftBuffBackup or {}
+        db.giftBuffPreferenceBackup = db.giftBuffPreferenceBackup or { value = HK.cdb.preferGiftOfTheWild }
+        for key, binding in pairs(HK.cdb.binds) do
+            if binding.kind == "spell" and binding.name == "Mark of the Wild" then
+                db.giftBuffBackup[key] = db.giftBuffBackup[key] or {
+                    binding = copy(binding),
+                    touched = HK.cdb.touched[key],
+                }
+                HK.cdb.binds[key] = { kind = "spell", name = "Gift of the Wild" }
+                HK.cdb.touched[key] = true
+            end
+        end
+        HK.cdb.preferGiftOfTheWild = true
+        HK:ApplyBindings()
+        HK:RefreshBuffs()
+        db.giftBuffConfigured = true
+        db.giftBuffRevision = 2
+    end
+end
+
 function ns.ApplyRuntime()
     if not enabled() or InCombatLockdown() then return end
+    local db = DruidMinimalDB
+    if not db.autoRepairConfigured then
+        db.autoRepairBackup = { value = E.db.general.autoRepair }
+        E.db.general.autoRepair = "PLAYER"
+        db.autoRepairConfigured = true
+    end
+    ns.ConfigureGiftBuff(false)
     hideFrame("ObjectiveTrackerFrame")
     hideFrame("QuestWatchFrame")
     hideFrame("BuffIconCooldownViewer")
@@ -140,10 +182,47 @@ function ns.ToggleIcons()
     end
 end
 
+local function freeBagSlots(panel)
+    local free = 0
+    for bag = 0, NUM_BAG_SLOTS do
+        local slots, family = C_Container.GetContainerNumFreeSlots(bag)
+        if slots and (not family or family == 0) then free = free + slots end
+    end
+    panel.text:SetFormattedText("Free: %d", free)
+end
+
+local function configureMinimapData()
+    local DT = E:GetModule("DataTexts")
+    DT:RegisterDatatext("Druid Free Bags", nil, { "BAG_UPDATE_DELAYED", "BAG_CONTAINER_UPDATE" }, freeBagSlots, nil, function() ToggleAllBags() end, nil, nil, "Free bag slots")
+    local db = DruidMinimalDB
+    if not db.minimapDataConfigured then
+        local panel = E.db.datatexts.panels.MinimapPanel
+        db.backup.minimapData = copy(panel)
+        panel.enable = true
+        panel.numPoints = 2
+        panel[1] = "Time"
+        panel[2] = "Druid Free Bags"
+        db.minimapDataConfigured = true
+    end
+    DT:LoadDataTexts()
+end
+
 function ns.StartRuntime(engine, kit)
     E, HK, active = engine, kit, true
     local backup = DruidMinimalDB.backup
     backup.runtimeFrames, backup.minimapIcons = backup.runtimeFrames or {}, backup.minimapIcons or {}
+    configureMinimapData()
+    local professions = ProfessionCooldownTrackerForeverDB
+    if professions and professions.settings and not professions.settings.druidMinimalReadyConfigured then
+        local settings = professions.settings
+        DruidMinimalDB.professionReadyBackup = {
+            onlyReady = settings.onlyReady,
+            hideWhenNoneReady = settings.hideWhenNoneReady,
+        }
+        settings.onlyReady = true
+        settings.hideWhenNoneReady = true
+        settings.druidMinimalReadyConfigured = true
+    end
     if DruidMinimalDB.minimapHidden == nil then DruidMinimalDB.minimapHidden = true end
     if not HK.druidMinimalFontHook then
         HK.druidMinimalFontHook = true
@@ -156,6 +235,29 @@ function ns.StopRuntime(engine, kit)
     E, HK = engine, kit
     active = false
     local db = DruidMinimalDB
+    for key, saved in pairs(db.giftBuffBackup or {}) do
+        local binding = HK.cdb.binds[key]
+        if binding and binding.kind == "spell" and binding.name == "Gift of the Wild" then
+            HK.cdb.binds[key] = copy(saved.binding)
+            HK.cdb.touched[key] = saved.touched
+        end
+    end
+    db.giftBuffConfigured = nil
+    db.giftBuffRevision = nil
+    db.giftBuffBackup = nil
+    if db.giftBuffPreferenceBackup then
+        HK.cdb.preferGiftOfTheWild = db.giftBuffPreferenceBackup.value
+        db.giftBuffPreferenceBackup = nil
+    end
+    if db.autoRepairConfigured and db.autoRepairBackup then
+        E.db.general.autoRepair = db.autoRepairBackup.value
+        db.autoRepairConfigured = nil
+    end
+    if db.minimapDataConfigured and db.backup.minimapData then
+        E.db.datatexts.panels.MinimapPanel = copy(db.backup.minimapData)
+        db.minimapDataConfigured = nil
+        E:GetModule("DataTexts"):LoadDataTexts()
+    end
     icons(false)
     for name, saved in pairs(db.backup.runtimeFrames or {}) do
         local frame = _G[name]

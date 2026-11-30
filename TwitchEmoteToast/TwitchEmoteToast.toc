@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Twitch Emote Toast
+## Notes: Small guild and party emote popups. /emotetoast
+## Author: Local configuration
+## Version: 1.0.0
+## Dependencies: TwitchEmotes
+## SavedVariablesPerCharacter: TwitchEmoteToastDB
+
+Core.lua

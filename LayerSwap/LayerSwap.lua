@@ -199,7 +199,17 @@ Who.ANYWAY_WAIT, Who.ANYWAY_LATE = 1, 4   -- 1 s from 1.14.27 (Adam, 17 Nov 2026
 -- 6 of them on his own layer that moved nothing (accepted on purpose for a test) and 10 moves, and the 17th join
 -- (17:08:46) was refused. On 24 Nov every join had moved him, so 16 joins were 16 moves. A join the game refuses is not
 -- one of them (24 Nov: tries refused at 20:40-21:04, the hold still ran an hour from the 16th move).
-Who.CAP, Who.CAP_FOR, Who.CAP_UNSURE = 16, 3600, 15 * 60
+-- 1.14.64 (Adam, 29 Nov 2026: "jeg tror vi aerligt og redligt kan sige det", then "ja" to the count below), measured that
+-- day on build 71139 with the count off on his own client: TEN MOVES A ZONE, each zone with a count of its own.
+-- Stonetalon: ten moves (12:49:00-12:57:22), three joins between them that moved nothing (two hosts on his layer, one
+-- the game moved over), and the next two joins refused. Desolace, ten minutes later: ten moves (13:10:15-13:16:02), then
+-- refused twice. Back in Stonetalon at 13:22, 25 minutes after its tenth: still refused. So it is not the joins that
+-- count (14 before the first refusal, 28 by 13:22), not every layer change (the game's own, on the way between zones,
+-- cost nothing), and not one count for the character. The older days fit: on 24 Nov the 16 moves were 6 on the way and
+-- then exactly ten in Hillsbrad before the refusal; 19 and 20 Nov gave ten. Not measured: when a zone opens again - an
+-- hour from its first move is taken (as 19-20 Nov read), and a refusal past ten known moves sets it to an hour from
+-- the last of them. Nor whether the game takes a city for a zone of its own; the map's zone is taken (zoneOf).
+Who.CAP, Who.CAP_FOR, Who.CAP_UNSURE = 10, 3600, 15 * 60
 -- a refusal is read REFUSE_AFTER s after the join: a move comes 0.6-1.1 s after it (35 of 35 on 19 Nov 2026), and a
 -- player with nothing happening is out of the group by hand within seconds (3.2 and 4.5 s that evening)
 Who.REFUSE_AFTER = 3
@@ -676,7 +686,7 @@ end
 -- 1.14.42: the tag carries the generation of rules its sender keeps ("r2" from 1.14.42, "r3" from 1.14.52), between
 -- the layer and the position, where every host from 1.10 on reads past it ("<LS 1429 not 7088-2 r3 48.2,42.5>"). Hosts
 -- read asks from Layer.RULES_NEEDED on; it is changed only by a release.
-Layer.RULES, Layer.RULES_NEEDED = 3, 2
+Layer.RULES, Layer.RULES_NEEDED = 3, 3
 local function routeTag(msg)
   if not FOREVER or isSecret(msg) or type(msg) ~= "string" then return nil end
   local body = string.match(msg, "<LS([^<>]*)>")
@@ -2369,7 +2379,7 @@ function Layer.worked(id, now, copy)
   if FOREVER and not copy then
     Layer.note({ icon = "ev_ok", col = "ok", head = "You were moved", tag = string.format("%.1f s", now - swap.joinedAt),
       -- no player's name in the event box (Adam, 23 Nov 2026: "der skal ikke staa spillers navn herpaa. brug player")
-      body = "A player moved you to another layer.", leaving = auto and true or false, used = true })
+      body = "A player moved you to another layer.", leaving = auto and true or false, used = true, zone = Who.capZone() })
   end
   local joinedAt = swap.joinedAt
   if FOREVER then held = { host = swap.inviter, from = swap.from, to = id, auto = auto or nil, manual = manual or nil, copy = copy and true or nil } end
@@ -2900,9 +2910,31 @@ function Who.hostMark(name)
   end
   return nil
 end
-function Who.capRecord()
+-- 1.14.64: LayerSwapDB.limit = { who, zones = { [zone] = { start, moves, hold, ... } }, others }. The count is the
+-- zone's (Who.CAP): every function below reads the record of the zone the player stands in. A record of an older
+-- version - one count for the character, joins and all - is let go: it says nothing of a zone.
+function Who.capTop(make)
+  local me = fullName("player")
   local c = LayerSwapDB.limit
-  if type(c) ~= "table" or c.who ~= fullName("player") or type(c.start) ~= "number" or type(c.moves) ~= "table" then return nil end
+  if type(c) == "table" and c.who == me and type(c.zones) == "table" then return c end
+  if not (make and me) then return nil end
+  c = { who = me, zones = {}, others = (type(c) == "table" and c.who == me and type(c.others) == "table") and c.others or nil }
+  LayerSwapDB.limit = c
+  return c
+end
+function Who.capZone()
+  return tostring(zoneOf("player") or "?")
+end
+function Who.capRecord(make)
+  local top = Who.capTop(make)
+  if not top then return nil end
+  local key = Who.capZone()
+  local c = top.zones[key]
+  if type(c) ~= "table" or type(c.start) ~= "number" or type(c.moves) ~= "table" then
+    if not make then return nil end
+    c = { start = time(), moves = {} }
+    top.zones[key] = c
+  end
   return c
 end
 -- the hour that runs now: its start, and the moves made in it. 1.14.41: an hour opens with the first move after the
@@ -2922,7 +2954,7 @@ function Who.capHour(c, now)
   end
   return c.start, n
 end
--- seconds until the game moves this character again; 0 when it does now
+-- seconds until the game moves this character again in the zone it stands in; 0 when it does now
 function Who.capLeft()
   if not FOREVER then return 0 end
   local c, now = Who.capRecord(), time()
@@ -2932,68 +2964,70 @@ function Who.capLeft()
   if n >= Who.CAP then return from + Who.CAP_FOR - now end
   return 0
 end
--- 1.14.57: every join of a host's group as a guest is one of the hour's CAP (see Who.CAP), whether it moves us or not
+-- 1.14.64: a join of a host's group is no longer one of the zone's CAP - only the move it brings is (Who.capMoved). The
+-- join is kept for what follows it: a move though LayerSwap held, or the game's refusal
 function Who.capJoined()
   if not FOREVER then return end
-  local c, now = Who.capRecord(), time()
-  if not c then
-    c = { who = fullName("player"), start = now, moves = {} }
-    LayerSwapDB.limit = c
-  end
   local held = Who.capLeft()
-  if now - c.start >= Who.CAP_FOR then c.start = now end   -- 1.14.41: the first join after an hour has closed opens one
-  c.moves[#c.moves + 1] = now
-  while c.moves[1] and now - c.moves[1] > 2 * Who.CAP_FOR do table.remove(c.moves, 1) end
-  c.lastJoin, c.joinHeld = now, held > 0 or nil
-  local from, n = Who.capHour(c, now)
-  -- 1.14.56: the hour's last one holds the next request an hour from itself, as the game does (Who.CAP)
-  if n >= Who.CAP then c.hold, c.unsure, c.full = now + Who.CAP_FOR, nil, true end
-  log("limit", "join", n .. " of " .. Who.CAP, string.format("%.0f min into the hour", (now - from) / 60))
+  local c = Who.capRecord(true)
+  if not c then return end
+  c.lastJoin, c.joinHeld = time(), held > 0 or nil
 end
--- the join moved us. Made while LayerSwap held: the game's hour was over before ours - the hours start anew with it
+-- the join moved us: one of the zone's CAP. Made while LayerSwap held: the game's hour was over before ours - the
+-- zone's hours start anew with it
 function Who.capMoved()
   if not FOREVER then return end
-  local c, now = Who.capRecord(), time()
+  local c, now = Who.capRecord(true), time()
   if not c then return end
   if c.joinHeld and c.lastJoin and now - c.lastJoin < 30 then
-    log("limit", "moved past the limit", "the join came while LayerSwap held")
-    c.start, c.moves, c.hold, c.unsure, c.full = c.lastJoin, { c.lastJoin }, nil, nil, nil
+    log("limit", "moved past the limit", "the join came while LayerSwap held", nil, Who.capZone())
+    c.start, c.moves, c.hold, c.unsure, c.full = now, {}, nil, nil, nil
   end
   c.joinHeld = nil
+  -- 1.14.41: the first move after an hour has closed opens one - and so does the first move of all (the record may
+  -- be a second older: it is made at the join)
+  local _, before = Who.capHour(c, now)
+  if before == 0 then c.start = now end
+  c.moves[#c.moves + 1] = now
+  while c.moves[1] and now - c.moves[1] > 2 * Who.CAP_FOR do table.remove(c.moves, 1) end
+  -- a hold a refusal set, run out or overtaken by this move, is gone: the count of the hour that runs holds from here
+  if type(c.hold) == "number" then c.hold, c.unsure, c.full = nil, nil, nil end
   local from, n = Who.capHour(c, now)
-  log("limit", "move", n .. " of " .. Who.CAP, string.format("%.0f min into the hour", (now - from) / 60))
+  log("limit", "move", n .. " of " .. Who.CAP, string.format("%.0f min into the hour", (now - from) / 60), Who.capZone())
 end
+-- The game refused to move us here (hostOnOurLayer: no move, and its own mark shows the host on another layer): this
+-- zone's moves are used up, whatever LayerSwap has counted, and every further try may cost a host its layer. The zone
+-- is shut, and only the zone:
+--   CAP moves known, the last of them within the hour - our guess of the hour's start was early: an hour from the
+--   last of them (the other reading of 24 Nov 2026);
+--   fewer known, one or more in the hour that runs - moves LayerSwap did not see: the hour began with the first one
+--   known at the latest, so until that one is CAP_FOR old;
+--   none known - CAP_UNSURE s, and then a click may try again.
 function Who.capRefused(host, said, over)
   if not FOREVER then return end
-  local c, now, why = Who.capRecord(), time(), nil
-  -- 1.14.57: the refused join is not one of the hour's (Who.CAP)
-  if c and c.lastJoin and c.moves[#c.moves] == c.lastJoin and now - c.lastJoin < 60 then
-    table.remove(c.moves)
-    c.lastJoin, c.joinHeld, c.full = nil, nil, nil
-  end
-  local tenth = c and c.moves[#c.moves - Who.CAP + 1]
-  if tenth and now - tenth < Who.CAP_FOR then
-    -- the last CAP moves lie within an hour: the game holds this character an hour from the last of them (1.14.56,
-    -- measured 24 Nov 2026; before, the hour was counted from the first of them)
-    local last = c.moves[#c.moves]
-    c.start, c.hold, c.unsure, c.full = tenth, last + Who.CAP_FOR, nil, nil
-    why = "an hour from the last of " .. Who.CAP .. " joins"
+  local c, now, why = Who.capRecord(true), time(), nil
+  if not c then return end
+  local last, tenth = c.moves[#c.moves], c.moves[#c.moves - Who.CAP + 1]
+  local from, n = Who.capHour(c, now)
+  if tenth and now - last < Who.CAP_FOR and last - tenth < Who.CAP_FOR then
+    c.start, c.hold = tenth, last + Who.CAP_FOR
+    why = "an hour from the last of " .. Who.CAP .. " moves"
+  elseif n > 0 then
+    c.hold = from + Who.CAP_FOR
+    why = n .. " moves known this hour"
   else
-    if not c then
-      c = { who = fullName("player"), start = now, moves = {} }
-      LayerSwapDB.limit = c
-    end
-    -- 1.14.45: fewer than ten known - nothing is held; the next click may try again
-    c.hold, c.unsure, c.full = nil, true, nil
-    why = #c.moves .. " joins known"
+    c.start, c.hold = now, now + Who.CAP_UNSURE
+    why = "no move known"
   end
-  c.refused = now
-  local others = {}
-  for _, o in ipairs(type(c.others) == "table" and c.others or {}) do
+  c.unsure, c.full, c.lastJoin, c.joinHeld, c.refused = nil, nil, nil, nil, now
+  local top, others = Who.capTop(), {}
+  for _, o in ipairs(top and type(top.others) == "table" and top.others or {}) do
     if now - o.at < Who.CAP_FOR then others[#others + 1] = o.kind end
   end
-  log("limit", "refused", host, (over and "the game moved the host over from " or "the host stands on ") .. tostring(said) .. ", " .. why,
-    c.hold and string.format("no request for %.0f min", (c.hold - now) / 60) or "nothing held", #others > 0 and ("other moves this hour: " .. table.concat(others, "; ")) or nil)
+  log("limit", "refused", host, (over and "the game moved the host over from " or "the host stands on ") .. tostring(said) .. ", " .. why
+      .. ", zone " .. Who.capZone(),
+    string.format("no request here for %.0f min", (c.hold - now) / 60)
+      .. (#others > 0 and ("; other moves this hour: " .. table.concat(others, "; ")) or ""))
 end
 -- a login starts clean; a /reload keeps the moves
 -- For the count's sake: every move the game makes, with what it was. Only the first move in a host's group as a
@@ -3013,7 +3047,7 @@ function Who.capSeen(announced)
     kind = announced and "a world refresh" or "alone"
   end
   log("limit", "seen", kind, "not counted")
-  local c = Who.capRecord()
+  local c = Who.capTop()   -- 1.14.64: kept with the character, not with a zone - such a move often is the way to the next one
   if not c then return end
   c.others = type(c.others) == "table" and c.others or {}
   c.others[#c.others + 1] = { at = time(), kind = kind }
@@ -3026,16 +3060,28 @@ function Who.capLogin()
   local all = type(LayerSwapDB.limits) == "table" and LayerSwapDB.limits or {}
   local old = LayerSwapDB.limit
   if type(old) == "table" and type(old.who) == "string" then all[old.who] = old end
+  local known = 0
   for who, c in pairs(all) do
-    local last = type(c) == "table" and type(c.moves) == "table" and c.moves[#c.moves]
-    local holds = type(c) == "table" and type(c.hold) == "number" and now < c.hold
-    if not (holds or (type(last) == "number" and now - last < Who.CAP_FOR)) then all[who] = nil end
+    -- 1.14.64: a zone is kept while it holds or has a move of the last hour; a record with no such zone is let go,
+    -- and so is one of an older version (no zones: one count of joins for the character)
+    local zones, n = type(c) == "table" and type(c.zones) == "table" and c.zones or {}, 0
+    for key, z in pairs(zones) do
+      local last = type(z) == "table" and type(z.moves) == "table" and z.moves[#z.moves]
+      local holds = type(z) == "table" and type(z.hold) == "number" and now < z.hold
+      if holds or (type(last) == "number" and now - last < Who.CAP_FOR) then
+        n = n + 1
+        if who == me then known = known + #z.moves end
+      else
+        zones[key] = nil
+      end
+    end
+    if n == 0 then all[who] = nil end
   end
   local mine = me and all[me]
   if me then all[me] = nil end
   LayerSwapDB.limits = next(all) and all or nil
   LayerSwapDB.limit = mine
-  if mine then log("limit", "kept", "at login", #mine.moves .. " moves known") end
+  if mine then log("limit", "kept", "at login", known .. " moves known") end
 end
 
 -- In the host's group, and the game did not move us: the host is on our layer - or, when the
@@ -3077,8 +3123,8 @@ local function hostOnOurLayer(now)
       -- marked another shard ended here): the loss named above, told apart by the invite's own mark, kept with the ask
       -- (swap.shards). That host did not stand on our layer - the game moved it over to us instead of moving us. Said
       -- as that, and its number, which is of the layer it came from, is not taken for ours (autoLeave). Nothing is
-      -- held and nothing is taken out of the hour's count: the join stays counted as a same-layer join is (Who.CAP) -
-      -- whether the game counts it is not known. Not where the mark was found wrong (Who.shardTrusted). The mark is
+      -- held, and from 1.14.64 nothing is counted: a join that moves nobody is none of the zone's (Who.CAP, measured
+      -- 29 Nov 2026). Not where the mark was found wrong (Who.shardTrusted). The mark is
       -- looked up by the name without a realm, as it is kept: the inviter may be corrected to the group's leader.
       local who = type(swap.inviter) == "string" and not isSecret(swap.inviter) and (string.match(swap.inviter, "^([^%-]+)") or swap.inviter)
       swap.pulled = (Who.shardTrusted and swap.shards and who and swap.shards[who] == "other") or nil
@@ -3349,7 +3395,7 @@ end
 -- The place a request goes, in the panel's words.
 function Send.placeName(where)
   if where == "hub" then return "LayerSwap's channel" end
-  if where == "direct" then return "players across the realm, by hidden whisper" end
+  if where == "direct" then return "players in and around your zone, by hidden whisper" end
   if where == "general" then return "General" end
   if where == "guild" then return "your guild" end
   if where == "layer" then return "the layer channel" end
@@ -4917,9 +4963,24 @@ function Who.fightInvite(why)
   if IsInGroup and IsInGroup() then return end
   if Host.popupUp() == false then return end   -- answered or gone already
   Who.closeInvite()
-  if swap and not swap.joinedAt then swap.inviter, swap.inviterSeen = nil, true end   -- the ask waits on; the panel says why
+  if swap and not swap.joinedAt then swap.inviter, swap.inviterSeen, swap.unfitDeclined = nil, true, true end   -- the ask waits on; the panel says why
   log("fightInvite", live.name, why, "declined, the window was open")
   setNotice(why == "dead" and Who.DEAD_DECLINE or Who.FIGHT_DECLINE, 15, why == "dead" and "Dead" or "In combat")
+end
+
+-- 1.14.64: the border into a zone LayerSwap holds is crossed with a host's invite for our ask still on offer
+Who.ZONE_DECLINE = "Invite declined - this zone's swaps are used up."
+function Who.zoneInvite()
+  local live = Who.liveInvite
+  if not FOREVER or not live or Who.capLeft() <= 0 then return end
+  Who.liveInvite = nil
+  if GetTime() - live.at > Who.LIVE_INVITE_FOR or type(DeclineGroup) ~= "function" then return end
+  if IsInGroup and IsInGroup() then return end
+  if Host.popupUp() == false then return end   -- answered or gone already
+  Who.closeInvite()
+  if swap and not swap.joinedAt then swap.inviter, swap.inviterSeen = nil, true end
+  log("zoneInvite", live.name, Who.capZone(), "declined, the window was open")
+  setNotice(Who.ZONE_DECLINE, 15)
 end
 
 -- a fight starts (or the player dies): the search is dropped, the line waiting in the chat box too, and the burst
@@ -4960,7 +5021,7 @@ end
 -- For /ls status.
 function Who.state()
   if Who.refused then return "refused by the game this session (" .. tostring(Who.refused) .. ") - /ls guild asks your guild" end
-  if Who.can() then return "ready: Swap layer searches players across the realm and asks each of them out of sight" end
+  if Who.can() then return "ready: Swap layer searches the players in your zone and asks each of them out of sight" end
   if not (FOREVER and Send.restricted()) then return "not needed on this realm" end
   return "no player search in this client - requests go to General"
 end
@@ -5522,7 +5583,14 @@ end
 -- both transfer to a third layer" - unmeasured; each ask skipped is logged with it). Automatic, no box: Host stays on
 -- and hosts again by itself after the refresh, two minutes past the count-down without one, or when the game drops it.
 -- Forever only - the Classic clients have no count-down. The time left, or "soon", while it pauses.
-function Host.refreshing(now) return refreshIn(now or GetTime()) end
+-- Adam, 29 Nov 2026 ("det er spild tid"): the pause starts Host.REFRESH_PAUSE seconds before the count-down ends, not
+-- at its start - long enough for an invite, the join and the guest's leave 4 s after it to be over before the refresh.
+Host.REFRESH_PAUSE = 30
+function Host.refreshing(now)
+  now = now or GetTime()
+  if evictAt and evictAt - now > Host.REFRESH_PAUSE then return nil end
+  return refreshIn(now)
+end
 
 -- 1.14.13: a host in our zone that heard the ask but has not read its own layer ("?" in its reply) skips an ask
 -- that names the layer we leave - it cannot rule out standing on it (10 Nov 2026: two of three LayerSwap users in
@@ -5589,9 +5657,9 @@ end
 function Who.capLine(left)
   local c = Who.capRecord()
   if c and type(c.hold) == "number" and time() < c.hold and not c.unsure and not c.full then
-    return "The game did not move you - it limits layer changes. Try again in " .. clock(left) .. "."
+    return "The game did not move you - this zone is used up. Try again in " .. clock(left) .. "."
   end
-  return "No swaps left this hour - the game allows " .. Who.CAP .. ". Refresh in " .. clock(left) .. "."
+  return "No swaps left in this zone - the game allows " .. Who.CAP .. ". Refresh in " .. clock(left) .. "."
 end
 
 -- 1.14.38 (Adam, 19 Nov 2026: "hvordan fortaeller vi brugeren at det er en timer som laaser - vi skal helst kunne
@@ -5601,6 +5669,7 @@ function Who.capHand()
   if not FOREVER then return nil end
   local c, now = Who.capRecord(), time()
   if not c then return nil end
+  if Who.capLeft() > 0 then return nil end   -- 1.14.64: a zone a refusal shut has none in hand, whatever is counted
   local from, n = Who.capHour(c, now)
   if n == 0 or n >= Who.CAP then return nil end
   return Who.CAP - n, n, from + Who.CAP_FOR
@@ -5612,10 +5681,10 @@ function Who.capNote(warn)
   local left, used, ends = Who.capHand()
   if not left then return nil end
   local refresh = " Refresh in " .. clock(ends - time()) .. "."
-  if left == 1 then return "Last swap this hour - the game allows " .. Who.CAP .. "." .. refresh end
-  if left <= Who.CAP_WARN then return left .. " swaps left this hour - the game allows " .. Who.CAP .. "." .. refresh end
+  if left == 1 then return "Last swap in this zone - the game allows " .. Who.CAP .. "." .. refresh end
+  if left <= Who.CAP_WARN then return left .. " swaps left in this zone - the game allows " .. Who.CAP .. "." .. refresh end
   if warn then return nil end
-  return used .. " of " .. Who.CAP .. " swaps used this hour." .. refresh
+  return used .. " of " .. Who.CAP .. " swaps used in this zone." .. refresh
 end
 
 -- 1.14.25: every ask - the button, the list, the menu, /ls swap, Ask your guild, /ls guild - turns Host on while it runs
@@ -5699,7 +5768,8 @@ local function statusLine()
     elseif swap.inviter and not swap.inviterSeen then
       if swap.fromGuild then return "Only your guild could: a guild member invited you. Accept to swap." end
       return "A player invited you. Accept to swap."
-    elseif swap.inviterSeen and notice and now < (noticeUntil or 0) then
+    elseif swap.inviterSeen and notice and now < (noticeUntil or 0)
+       and not (notice == swap.waitNotice and now - swap.at > Who.ttl()) then   -- "still asking" ends with the ask
       -- a host that did not move us before: the warning, not "accept"; after it the ask waits on
       return notice
     elseif now - swap.at > Who.ttl() then
@@ -6049,7 +6119,7 @@ local function buildPanel()
       local d = f:CreateTexture(nil, "ARTWORK")
       d:SetTexture(Layer.MEDIA .. "ev_dot")
       d:SetSize(5, 5)
-      d:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 18 + (i - 1) * 6, 2)   -- 1.14.56: 16 dots end at 113 px, clear of the foot
+      d:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 18 + (i - 1) * 6, 2)   -- placed again for each text (Layer.pipPitch)
       f.pips[i] = d
     end
     f.foot = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -6070,12 +6140,13 @@ local function buildPanel()
     if not (FOREVER and GameTooltip) then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetText("Swap layer")
-    GameTooltip:AddLine("The game allows " .. Who.CAP .. " swaps an hour. Every host's group you join counts, also one that does not move you. LayerSwap counts them and waits when the hour is used up.", 1, 1, 1, true)
-    local left, used, ends = Who.capHand()
-    if left then
-      GameTooltip:AddLine(used .. " of " .. Who.CAP .. " used. Refresh in " .. clock(ends - time()) .. ".", 1, 0.82, 0, true)
-    elseif Who.capLeft() > 0 then
-      GameTooltip:AddLine("Used up. Refresh in " .. clock(Who.capLeft()) .. ".", 1, 0.82, 0, true)
+    GameTooltip:AddLine("The game allows " .. Who.CAP .. " swaps an hour in each zone, and every zone has its own. Only a swap that moves you counts. LayerSwap counts them and waits when this zone is used up.", 1, 1, 1, true)
+    local held = Who.capLeft()
+    if held > 0 then
+      GameTooltip:AddLine(Who.capLine(held), 1, 0.82, 0, true)   -- the zone's ten used, or the game's refusal: as the panel says it
+    else
+      local left, used, ends = Who.capHand()
+      if left then GameTooltip:AddLine(used .. " of " .. Who.CAP .. " used. Refresh in " .. clock(ends - time()) .. ".", 1, 0.82, 0, true) end
     end
     GameTooltip:Show()
   end)
@@ -6298,10 +6369,10 @@ function Layer.eventNow(now)
     if c and type(c.hold) == "number" and time() < c.hold and not c.unsure and not c.full then
       return { icon = "ev_wait", col = "warn", head = "The game did not move you", tag = tag, foot = "Back in " .. tag,
         body = "A host on another layer invited you, and the game did not move you: it allows " .. Who.CAP
-          .. " swaps an hour, and LayerSwap had not counted them all." }
+          .. " swaps an hour in a zone, and this zone's are used. Another zone has its own." }
     end
-    return { icon = "ev_wait", col = "warn", head = "No swaps left for now", tag = tag, foot = "Back in " .. tag, used = "full",
-      body = "The game allows " .. Who.CAP .. " swaps an hour, and yours are used. LayerSwap waits, so no host invites you for nothing." }
+    return { icon = "ev_wait", col = "warn", head = "No swaps left in this zone", tag = tag, foot = "Back in " .. tag, used = "full",
+      body = "The game allows " .. Who.CAP .. " swaps an hour in a zone, and this zone's are used. LayerSwap waits here, so no host invites you for nothing. Another zone has its own." }
   end
   if swapGroup or (swap and swap.joinedAt) then return nil end
   local text = swapState(now, true)
@@ -6328,12 +6399,34 @@ function Layer.eventNow(now)
   if e then return e end   -- a happening past its first minute, with nothing above to say
   if swap and not swap.joinedAt and not swap.inviter and not swap.want
      and now - swap.at > Who.ttl() and now - swap.at <= Who.ttl() + Layer.EVENT_FOR then
+    -- 1.14.64 (a user on CurseForge, 29 Nov 2026: invites declined without saying why): when the hosts that invited
+    -- were all ones the game marked as on our layer, the box says that, not "no host answered"
+    -- (not after a host's invite declined for a fight or a death: that host may have stood on another layer)
+    local n = swap.sameDeclined or 0
+    if n > 0 and not swap.unfitDeclined then
+      local run = Who.sameRun and Who.sameRun.n >= Who.SAME_RUN_SAY
+      local todo = run and "Most players here seem to share your layer - try another zone."
+        or (swap.where == "direct" and Who.more(swap.who)) and "Try another zone, or click Swap layer to ask other hosts here."
+        or "Try another zone, or try again later."
+      return { icon = "ev_same", col = "warn", head = n == 1 and "A host was on your layer" or "Hosts were on your layer",
+        body = "LayerSwap declined " .. (n == 1 and "an invite from a host" or (n .. " invites from hosts"))
+          .. " the game marked as on your layer, and no host on another layer answered. " .. todo }
+    end
     return { icon = "ev_info", col = "info", head = "No host answered",
       body = "Nobody who could move you answered. Hosts are players with LayerSwap and Host on - a busier zone has more of them." }
   end
   return nil
 end
 
+-- the room a dot may take beside the foot's text: the box is the panel less its edges, the dots start 18 in, and
+-- PIP_GAP stays clear before the text. From PIP_MAX (a 5 px dot) down to PIP_MIN (a 3 px one); less is no row of dots
+Layer.PIP_MAX, Layer.PIP_MIN, Layer.PIP_GAP = 6, 4, 8
+function Layer.pipPitch(f)
+  local ok, tw = pcall(f.foot.GetStringWidth, f.foot)
+  if not ok or isSecret(tw) or type(tw) ~= "number" then tw = 0 end
+  local room = (PANEL_W - PAD * 2) - 18 - tw - Layer.PIP_GAP
+  return math.max(0, math.min(Layer.PIP_MAX, math.floor(room / #f.pips)))
+end
 function Layer.paintEvent(p, e)
   local f = p.ev
   if not e then f:Hide(); return end
@@ -6349,14 +6442,35 @@ function Layer.paintEvent(p, e)
       or swapGroup and " LayerSwap leaves the group for you." or " LayerSwap left the group - the layer stays.")
   end
   f.body:SetText(body)
-  local n = (e.used == "full" and Who.CAP) or (e.used and Who.capUsed()) or nil
+  -- 1.14.64: the count is the zone's, and a note stands for minutes: one about another zone (e.zone, set where the
+  -- note is made) shows no count here - the dots and the foot would be this zone's, under that zone's news
+  local here = e.zone == nil or e.zone == Who.capZone()
+  local n = (e.used == "full" and Who.CAP) or (e.used and here and Who.capUsed()) or nil
   if n == 0 then n = nil end
+  -- 1.14.64 (Adam, 29 Nov 2026, a picture of "Swap 16 of 16 this hour" lying over the last dots: "ret saa tekst ikke
+  -- flettes med andet ... men der stadig er plads indenfor rammerne"): the dots take the room the foot's text leaves,
+  -- measured as it is drawn in the player's font. Where the long text leaves too little, the short one stands; where
+  -- even that does, the text stands alone. Nothing lies over anything, and nothing leaves the box.
+  local long = e.foot or (n and e.used == true and ("Swap " .. n .. " of " .. Who.CAP .. " in this zone"))
+    or (n and e.used == "same" and (n .. " of " .. Who.CAP .. " used in this zone")) or ""
+  local short = e.foot or (n and e.used == true and ("Swap " .. n .. " of " .. Who.CAP))
+    or (n and e.used == "same" and (n .. " of " .. Who.CAP .. " used")) or ""
+  f.foot:SetText(long)
+  local pitch = Layer.pipPitch(f)
+  if n and pitch < Layer.PIP_MIN and short ~= long then
+    f.foot:SetText(short)
+    pitch = Layer.pipPitch(f)
+  end
+  local fits = pitch >= Layer.PIP_MIN
   for i, d in ipairs(f.pips) do
-    d:SetShown(n ~= nil)
+    d:SetShown(n ~= nil and fits)
+    if fits then
+      d:SetSize(pitch - 1, pitch - 1)
+      d:ClearAllPoints()
+      d:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 18 + (i - 1) * pitch, 2)
+    end
     if n and i <= n then d:SetVertexColor(r, g, b); d:SetAlpha(0.95) else d:SetVertexColor(1, 1, 1); d:SetAlpha(0.18) end
   end
-  f.foot:SetText(e.foot or (n and e.used == true and ("Swap " .. n .. " of " .. Who.CAP .. " this hour"))
-    or (n and e.used == "same" and (n .. " of " .. Who.CAP .. " used this hour")) or "")
   f:Show()
 end
 
@@ -7481,7 +7595,7 @@ local function autoLeave(joined)
       -- 1.14.45: nothing held - said once, and Swap layer is ready again
       Layer.note({ icon = "ev_wait", col = "warn", head = "The game did not move you",
         body = "A host invited you, and the game did not move you. It allows " .. Who.CAP
-          .. " swaps an hour - if yours are used, it moves you again once the hour is over. Click Swap layer to try again." })
+          .. " swaps an hour in a zone - if this zone's are used, another zone has its own. Click Swap layer to try again." })
       setNotice("The game did not move you. Click Swap layer to try again.", 60)
     end
     if IsInGroup() then pcall(leaveParty) end
@@ -7550,7 +7664,8 @@ local function autoLeave(joined)
     chat = host .. " was in " .. joined.elsewhere .. " and did not move you. LayerSwap left the group - click Swap layer in the panel to ask again."
   elseif joined.refreshed then
     line = "The player did not move you. Click Swap layer to ask again."
-    chat = host .. " did not move you: the game refreshed the world, and you are on the same layer. LayerSwap left the group - click Swap layer in the panel to ask again."
+    chat = host .. " did not move you: the game refreshed the world, and you are on the same layer. LayerSwap left the group"
+      .. ((FOREVER and Who.capLeft() > 0) and "." or " - click Swap layer in the panel to ask again.")   -- not with the zone used up
   elseif joined.pulled then
     line = "The game moved the player to you instead. Click Swap layer to ask again."
     chat = host .. " came from another layer, but the game moved " .. host .. " to yours instead of moving you. LayerSwap left the group"
@@ -7565,20 +7680,26 @@ local function autoLeave(joined)
   end
   -- 1.14.42: the event box (game build 71037 only - Layer.note)
   if joined.elsewhere then
-    Layer.note({ icon = "ev_info", col = "info", head = "Host in another zone", used = "same",
-      body = "The player was in " .. joined.elsewhere .. ", so the game did not move you - the join still counts as one of the hour's swaps. Click Swap layer to ask again." })
+    Layer.note({ icon = "ev_info", col = "info", head = "Host in another zone", used = "same", zone = Who.capZone(),
+      body = "The player was in " .. joined.elsewhere .. ", so the game did not move you. It cost you no swap. Click Swap layer to ask again." })
+  elseif joined.refreshed then
+    -- the game moved us and the layer read since is the one asked from: the move is one of the zone's (Who.capMoved)
+    Layer.note({ icon = "ev_same", col = "warn", head = "Still on the same layer", used = "same", zone = Who.capZone(),
+      body = "The game refreshed the world, and you are on the same layer as before."
+        .. ((FOREVER and Who.capLeft() > 0) and "" or " Click Swap layer to ask another host.") })
   elseif joined.pulled then
-    -- the game does this when it will not move the guest - with the hour's swaps used up in 4 of the 5 joins the
-    -- logs hold - so the box names the hour as the refusal's does, and asks for a click only while none is held
-    Layer.note({ icon = "ev_same", col = "warn", head = "The game moved the host", used = "same",
+    -- the game does this when it will not move the guest - with the zone's swaps used up in 8 of the 10 joins the
+    -- logs hold (29 Nov 2026: 4 of 5) - so the box names the limit as the refusal's does, and asks for a click only
+    -- while none is held. It is no proof: nothing is held on it, and it costs no swap
+    Layer.note({ icon = "ev_same", col = "warn", head = "The game moved the host", used = "same", zone = Who.capZone(),
       body = "The player came from another layer, but the game moved them to you instead. It allows " .. Who.CAP
-        .. " swaps an hour - if yours are used, it moves you again once the hour is over."
+        .. " swaps an hour in a zone - if this zone's are used, another zone has its own."
         .. ((FOREVER and Who.capLeft() > 0) and "" or " Click Swap layer to try again.") })
   else
-    Layer.note({ icon = "ev_same", col = "warn", head = "The host was on your layer", used = "same",
-      body = "The player stood on your layer, so the game had nothing to move - the join still counts as one of the hour's swaps. Click Swap layer to ask another host." })
+    Layer.note({ icon = "ev_same", col = "warn", head = "The host was on your layer", used = "same", zone = Who.capZone(),
+      body = "The player stood on your layer, so the game had nothing to move. It cost you no swap. Click Swap layer to ask another host." })
   end
-  -- 1.14.57: that join was the hour's last (it counts, Who.CAP): the panel shows the wait, not "ask again"
+  -- where the zone is held the panel shows the wait, not "ask again"
   if not (FOREVER and Who.capLeft() > 0) then setNotice(line, 60) end
   say(chat)
   panel = panel or buildPanel()
@@ -8047,8 +8168,9 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
           -- Adam, 25 Nov 2026: "det skulle maaske have vaeret forklaret bedre mere simpelt"
           setNotice("Everyone here seems to be on your layer. Try another zone.", 30)
         else
-          setNotice("A host on your layer invited you - declined. "
-            .. (asking and "Still asking other hosts." or "Waiting for the other hosts that were asked."), 30)
+          swap.waitNotice = "A host on your layer invited you - declined. "
+            .. (asking and "Still asking other hosts." or "Waiting for the other hosts that were asked.")
+          setNotice(swap.waitNotice, 30)
         end
       else
         setNotice("This player is on your layer - decline and wait for another host.", 30)
@@ -8061,9 +8183,17 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
     local unfit = forAsk and not declined and Who.unfit()
     if unfit and type(DeclineGroup) == "function" then
       Who.closeInvite()
-      declined, swap.inviterSeen = true, true   -- the status line shows why while the ask waits on, as for a same-shard host
+      declined, swap.inviterSeen, swap.unfitDeclined = true, true, true   -- the status line shows why while the ask waits on, as for a same-shard host
       log("fightInvite", name, unfit, "declined")
       setNotice(unfit == "dead" and Who.DEAD_DECLINE or Who.FIGHT_DECLINE, 15, unfit == "dead" and "Dead" or "In combat")
+    end
+    -- 1.14.64: nor is one taken in a zone LayerSwap holds - an ask made next door, and the border crossed while it
+    -- ran. The game would refuse the join, and may move that host over instead (Who.capRefused)
+    if forAsk and not declined and Who.capLeft() > 0 and type(DeclineGroup) == "function" then
+      Who.closeInvite()
+      declined, swap.inviterSeen = true, true
+      log("zoneInvite", name, Who.capZone(), "declined")
+      setNotice(Who.ZONE_DECLINE, 15)
     end
     -- the invite on offer now, if it is our ask's: every new invite replaces the record of the one before (the game
     -- offers one at a time), so a fight or a death later declines this one and never another player's
@@ -8116,7 +8246,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
       swap.joinedAt, swapGroup = GetTime(), true
       watchUntil = GetTime() + 20               -- "Party converted to Raid", who else joins ...
       log("joinedHost", swap.inviter, current)
-      Who.capJoined()   -- 1.14.57: one of the joins the game allows in the hour
+      Who.capJoined()   -- 1.14.64: kept for the move or the refusal that follows; the move is what counts (Who.CAP)
       Layer.pending = nil   -- 1.14.15: the next host's group ends the wait of the one before (Layer.copiedAfter)
       -- 1.14.15: the whole id read before the join (Layer.copied) - only where we still stand on the layer
       -- asked from; an ask made in one zone and joined in the next has nothing to compare
@@ -8269,7 +8399,10 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
       if swap and swap.joinedAt and not swap.transferAt then
         swap.transferAt = GetTime()
         log("transfer", string.format("%.1f s after joining", swap.transferAt - swap.joinedAt))
-        Who.capMoved()   -- 1.14.57: the join moved us (it was counted at the join)
+        -- 1.14.64: the join moved us - one of the zone's (Who.CAP). Not with a zone border crossed since the join: the
+        -- border fires this event too and is no move (Layer.leaveAfterTransfer). A real move at such a border goes
+        -- uncounted - at most one refused request, which sets the count right (Who.capRefused)
+        if not (Who.borderAt and Who.borderAt >= swap.joinedAt - 1) then Who.capMoved() end
         -- a move after the 'same layer' verdict: the verdict was wrong, so it is forgotten (1.10)
         if swap.sameLogged and swap.inviter then sameHosts[swap.inviter] = nil end
         Layer.leaveAfterTransfer()
@@ -8298,6 +8431,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
         -- A transfer stays out: that is the moment the game itself loads the layer, and the one players felt as stutter
         Layer.wanted = { why = "the zone", at = Who.borderAt }
       end
+      Who.zoneInvite()   -- 1.14.64: no invite is taken into a zone LayerSwap holds
       Host.watch = nil   -- 1.14.27: a border crossed - the next zone's layer proves nothing about a guest
       -- 1.14.15: a zone border crossed in the host's group - the next zone's creatures carry ids of their own,
       -- so the whole id of the join proves nothing any more (the verdicts of 1.14.14 stand there)
@@ -8351,7 +8485,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
     LayerSwapDB.log = {}
     -- 1.14.41: the game's build and the file's state as well, so a log tells which it came from (Layer.DEV: until a release)
     local okB, _, gameBuild = pcall(function() return GetBuildInfo() end)
-    LayerSwapDB.session = { started = date("%Y-%m-%d %H:%M:%S"), version = "1.14.63", me = fullName("player"), toc = TOC, restricted = Send.restricted(),
+    LayerSwapDB.session = { started = date("%Y-%m-%d %H:%M:%S"), version = "1.14.64", me = fullName("player"), toc = TOC, restricted = Send.restricted(),
                             build = okB and gameBuild or nil, dev = Layer.DEV,
                             search = Who.can() }
     -- The layers seen survive a /reload and a relog; an hour without a sighting drops one.

@@ -836,6 +836,20 @@ local function groupSpell(buff)
   return HK:Spell(g.name), info
 end
 
+-- Optional per-character preference: Gift even for a single recipient, including strangers.
+-- Keep the usual single-target fallback when Gift is unknown, unusable or too high level.
+local function preferredGift(buff, unit)
+  local name, info, rank
+  if HK.cdb.preferGiftOfTheWild and buff.name == "Mark of the Wild" then
+    name, info = groupSpell(buff)
+    if name then
+      rank = HK:RankFor(info.spellID, unit)
+      if rank == false then name, info, rank = nil, nil, nil end
+    end
+  end
+  return name, info, rank
+end
+
 local function itemCount(id)
   if not id then return 0 end
   local fn = C_Item and C_Item.GetItemCount or GetItemCount
@@ -1070,13 +1084,14 @@ local function scan()
       -- enough people missing it anywhere in the party or raid: one group cast for all of them (it
       -- reaches every raid group), aimed at you when you need it too
       local gName, gInfo = groupSpell(buff)
-      if gName and #need > 0 and #need >= HK.db.groupBuffMin then
+      local gift, _, giftRank = preferredGift(buff, need[1])
+      if gName and #need > 0 and (#need >= HK.db.groupBuffMin or gift) then
         local aim = need[1]
         for _, u in ipairs(need) do
           if isYou(u) then aim = u break end
         end
         count = count + 1
-        offer(gName, aim, gInfo.iconID, true)
+        offer(gName, aim, gInfo.iconID, true, nil, #need == 1 and giftRank or nil)
         for _, u in ipairs(need) do covered[u] = true end
       end
       for _, u in ipairs(need) do
@@ -1121,9 +1136,13 @@ function scanTarget()
     if not buff.self and not buff.weapon and not buff.one and HK:Watching(buff) then spell, info = HK:BuffSpell(buff) end
     local rank = spell and HK:RankFor(info.spellID, "target")
     if spell and rank ~= false and inSpellRange(spell, "target") and wants(buff, "target") and not hasAnyBuff("target", buff) then
+      local gift, giftInfo, giftRank = preferredGift(buff, "target")
+      if gift and inSpellRange(gift, "target") then
+        spell, info, rank = gift, giftInfo, giftRank
+      end
       count = count + 1
       addMissing("target", info.iconID, info.spellID)
-      offer(spell, "target", info.iconID, nil, nil, rank)
+      offer(spell, "target", info.iconID, gift and spell == gift or nil, nil, rank)
     end
   end
 end

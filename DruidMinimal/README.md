@@ -1,5 +1,13 @@
 # Druid Minimal 3
 
+## Restoration bars, repair and Gift update (30 November 2026)
+
+The next `/reload` enables ElvUI auto repair with your own gold and enables two ten-button action rows for both Restoration and Balance. The main row uses `1-5, Q/E/R/F/G`; the second row uses those keys with Alt. This migration changes visibility and bindings only: it does not clear, fill or move any spell, item or macro slot. Later manual edits to keys and bar settings are no longer reset when switching specs. To fill the new row, drag spells onto it while in Restoration. Shift-drag an existing locked action to move it. `/druidui restobar` reapplies the two-row controls if needed; `/druidui balance` still explicitly rebuilds the Balance spell layout and should not be used to enable the Resto bar.
+
+The Gift migration runs again for the existing Mark click (currently Ctrl-middle), preserving other HealKit clicks. `/druidui gift` can explicitly reapply it. Quick Buff also prefers Gift for a single group member or a friendly target outside the group when Gift is learned, enabled in Buffs to watch, usable, and has a suitable rank. Quick Buff falls back to Mark when Gift cannot be offered; the explicit Gift click remains Gift and uses its normal reagent. This preference is stored per character in `HealKitCharDB.preferGiftOfTheWild`. The previous click-only migration did not affect Quick Buff's choice for strangers.
+
+The repair setting and pre-change Resto bar controls are backed up in `DruidMinimalDB.autoRepairBackup` and `DruidMinimalDB.restoBarBackup`. No saved-variable files are edited on disk while WoW is running. Source and current saved-variable snapshots are under `CodexBackups/RestoRepairGift-2026-11-30`, outside AddOns. Only `/reload` is required. The local HealKit Quick Buff change is in `BuffHelper.lua`; an upstream HealKit update may replace it.
+
 Headset fishing with Mouse 5 is documented in [Fishing-README.md](Fishing-README.md).
 
 Category bags and the small-stack vendor-review window are documented in [Inventory-README.md](Inventory-README.md). The latest inventory policy automatically sells ordinary grey junk and requires individual review for non-grey vendor candidates. Your UI layout and bindings are preserved.
@@ -7,6 +15,8 @@ Category bags and the small-stack vendor-review window are documented in [Invent
 Personal setup for Cedric Twigory: Forever 1.60.1 (interface 16001), ElvUI 16.02, HealKit 1.17.3. Upgrades previous versions automatically outside combat after reload. The version 2 upgrade preserves bars, keyboard bindings and chat settings while applying the requested readability changes. It keeps the original profile and backups. Configuration runs only for this character.
 
 ## Click healing
+
+The current buff click is **Ctrl + middle-click: Gift of the Wild** on a HealKit frame (including the friendly target frame). Existing Mark of the Wild click bindings migrate once on reload; other clicks and subsequent manual edits are preserved. HealKit selects the spell rank as usual. The group buff requires its normal reagent. The original click is backed up in `DruidMinimalDB.giftBuffBackup` and restored by `/druidui restore` if it still uses Gift. The older layout table below describes the original setup, not later manual click changes.
 
 HealKit stays visible **even solo, on the right of the character**. Names and health percentages are hidden. Larger 22-pixel HoT/debuff icons use Arial countdowns. A friendly target outside the group gets a clickable frame above the group. The out-of-combat binding tooltip remains enabled. Quick Buff is disabled because the separate reminder addon now handles missing-buff notices.
 
@@ -23,6 +33,29 @@ Your existing 12 clicks are preserved; Alt-middle adds Rebirth if empty.
 HealKit automatically uses Revive on dead players out of combat. Rebirth is the explicit combat resurrection. Talents and training are unchanged. Self-only cooldowns remain on the action bar. The keyboard healing row is hidden and its bindings removed; its saved actions and macros remain available for recovery.
 
 ## Keyboard and mouse
+
+### Balance dual spec
+
+After `/reload`, switch to Balance and run `/druidui balance` outside combat with an empty cursor. This fills only the active spec's caster/Moonkin pages and a second row. It backs up the replaced actions and controls in `DruidMinimalDB.balanceBackup`. Restoration's actions and HealKit clicks are preserved; the original bindings and row settings return when switching away from Balance. `/druidui balanceundo`, while in the configured Balance spec, restores the previous bars and removes this setup. Re-running `/druidui balance` refreshes learned spells without replacing the original backup.
+
+| Key | Normal | Alt |
+| --- | --- | --- |
+| 1 | Wrath | Moonfire |
+| 2 | Starfire | Insect Swarm |
+| 3 | Faerie Fire | Elune's Light / Read Leyline / War Stomp, if learned |
+| 4 | Moonkin Form | Dash |
+| 5 | Hurricane | Tranquility |
+| Q | Entangling Roots | Rejuvenation |
+| E | Hibernate | Regrowth |
+| R | Innervate | Rebirth |
+| F | Barkskin | Remove Curse |
+| G | Nature's Grasp | Abolish Poison / Cure Poison |
+
+Unlearned abilities leave empty slots. Dash is the ordinary spell and requires Cat Form; use the existing Ctrl-2 form key first. The existing owned Moonfire/Swarm mouseover macros and non-interrupting Hurricane macro are reused when present. Healing and utility otherwise use ordinary spell targeting. Key placement is a personal layout based on the user's preferences, not a layout prescribed by Method.
+
+Method's [Balance rotation guide](https://www.method.gg/wow-forever/class-guides/balance-druid/rotation-and-playstyle) prioritizes maintaining both DoTs, Starfire with Eclipse, and Wrath otherwise. For 2-3 targets maintain both DoTs and cast on the priority target; for 4-5 maintain both DoTs and Hurricane; for 6+ use Hurricane. Conserve mana by limiting Starfire to Omen of Clarity procs. The [leveling guide](https://www.method.gg/wow-forever/wow-forever-druid-leveling-guide-and-talents) also describes DoTs and Eclipse-based casting for Balance. These recommendations were checked on 29 November 2026. The [interface guide](https://www.method.gg/wow-forever/class-guides/balance-druid/interface-addons-and-macros) recommends visible DoT timers and provides mouseover and Hurricane macros; existing nameplate settings are retained.
+
+The following table describes the original layout used before applying the Balance command.
 
 Version 3.0.1 explicitly migrates an older forms-only `DM Travel` macro on the next reload, even if its saved body differs from the setup's ownership record. It backs up the previous macro and Z/Shift+Z assignments in `DruidMinimalDB.travelBackup`, verifies the replacement and saves these bindings for this character. This update does not reapply the layout or rebuild other keybindings. Combat is detected by the secure macro condition; Shift forces the instant outdoor form without waiting for combat. Mounting requires standing still.
 
@@ -42,6 +75,12 @@ Version 3.0.1 explicitly migrates an older forms-only `DM Travel` macro on the n
 A/D strafe. Middle-click autorun is preserved. Hover below the main bar for travel, Prowl, Dash, Moonkin, Nature's Grasp, trinkets and Hearthstone. Original cat/bear/stealth/vehicle paging remains intact. Moonkin uses the caster damage layout. Targeting uses normal game targeting and interaction range. Shift+Z works while moving; mounting requires standing still.
 
 ## Map and chat
+
+A docked **Party** tab is created on the next reload for party and party-leader messages only. Other tabs keep their existing messages. An existing Party tab is reused, with the previous chat configuration captured in `DruidMinimalDB.partyChatBackup`. The tab is configured once, so later manual filter edits are preserved. `/druidui restore` closes the tab if this setup created it.
+
+Forever Reminder starts at the top center, 80 pixels below the screen edge. Existing setups migrate once; later manual moves are preserved. Profession Cooldown Tracker uses its existing ready-only and hide-when-none-ready settings, configured once on the next reload. Recharging rows disappear and the window hides until an enabled tracked cooldown becomes ready (including other recorded characters). Its existing visibility check runs every five seconds while hidden. This preference uses the tracker's account-wide settings and preserves its recorded cooldowns, position and other filters. The previous two flags are saved in `DruidMinimalDB.professionReadyBackup`; the previous reminder position is saved in `DruidMinimalDB.reminderPointBackup`. Later changes in the addon menus are respected.
+
+The two displays under the minimap are Time and `Free: N` for available ordinary bag slots. The clock keeps ElvUI's existing local/server and 12/24-hour preferences. Specialty bag slots are excluded from the free count, matching ElvUI's normal-bag counting. Clicking the free count toggles bags. The change applies on the next reload, preserves later panel edits, and backs up the previous minimap panel for `/druidui restore`. Other characters' Bags datatext settings are unchanged.
 
 The world map opens minimized with its quest sidebar collapsed. L and the sidebar toggle still open the quest log. The installed Leatrix Maps simple frame handles the border; ElvUI's overlapping map skin/coordinate module is disabled for this private profile after the next reload. No Blizzard files or Leatrix source are changed.
 

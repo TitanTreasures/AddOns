@@ -85,6 +85,36 @@ local function snapshotChat()
     return saved
 end
 
+local function configureParty()
+    if InCombatLockdown() then ns.pendingParty = true; return end
+    local db = DruidMinimalDB
+    local chat
+    for _, name in ipairs(CHAT_FRAMES) do
+        local candidate = _G[name]
+        if candidate and candidate:GetID() > 2 and GetChatWindowInfo(candidate:GetID()) == "Party" then chat = candidate; break end
+    end
+    if not db.partyChatConfigured or not chat then
+        db.partyChatBackup = db.partyChatBackup or snapshotChat()
+        if not chat then
+            chat = FCF_OpenNewWindow("Party")
+            assert(chat, "No chat window slot available for Party.")
+            db.partyChatCreated = true
+        end
+        chat:RemoveAllMessageGroups()
+        local channels = { GetChatWindowChannels(chat:GetID()) }
+        for i = 1, #channels, 2 do chat:RemoveChannel(channels[i]) end
+        chat:AddMessageGroup("PARTY")
+        chat:AddMessageGroup("PARTY_LEADER")
+        FCF_DockFrame(chat)
+        FCF_SetLocked(chat, true)
+        FCF_SavePositionAndDimensions(chat)
+        db.partyChatID = chat:GetID()
+        db.partyChatConfigured = true
+        FCF_SelectDockFrame(chat)
+    end
+    ns.pendingParty = nil
+end
+
 local function configureLoot()
     local db = DruidMinimalDB
     local chat = db.lootID and _G["ChatFrame" .. db.lootID]
@@ -348,6 +378,153 @@ local function configureClicks()
     HK:ApplyBindings()
 end
 
+local balanceKeys = { "1", "2", "3", "4", "5", "Q", "E", "R", "F", "G" }
+local balanceFields = { "enabled", "buttons", "buttonsPerRow", "buttonSize", "buttonHeight", "buttonSpacing", "mouseover", "showGrid", "hotkeytext", "macrotext", "visibility" }
+
+local function activeGroup()
+    local getGroup = C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup or GetActiveTalentGroup
+    local group = getGroup and getGroup()
+    return group
+end
+
+-- Bindings and the ElvUI profile are shared between specs; actions are spec-specific.
+-- Only switch the controls here, never rewrite actions when changing specialization.
+local function syncBalanceControls(force)
+    local db = DruidMinimalDB
+    local b = db.balanceBackup or db.restoBarBackup
+    if not b then return end
+    -- Both specs now use these two rows. Preserve later manual key and bar edits.
+    if db.restoBarsRevision == 1 and not force then ns.pendingBalance = nil; return end
+    if InCombatLockdown() then ns.pendingBalance = true; return end
+    expected = copy(db.expectedBindings or {})
+    local enabled = db.state == "applied" and (activeGroup() == b.group or (db.restoBarsConfigured and b.group ~= false))
+    for i, key in ipairs(balanceKeys) do
+        local command = enabled and ("ACTIONBUTTON" .. i) or b.bindings[key]
+        bind(key, command ~= "" and command or nil)
+        key = "ALT-" .. key
+        command = enabled and ("MULTIACTIONBAR3BUTTON" .. i) or b.bindings[key]
+        bind(key, command ~= "" and command or nil)
+    end
+    SaveBindings(2)
+    db.expectedBindings = copy(expected)
+    for _, id in ipairs({ 1, 3 }) do
+        local bar = E.db.actionbar["bar" .. id]
+        for _, field in ipairs(balanceFields) do bar[field] = b.bars[id][field] end
+        if enabled then
+            bar.enabled = true
+            bar.buttons = 10
+            bar.buttonsPerRow = 10
+            bar.buttonSize = 36
+            bar.buttonHeight = 36
+            bar.buttonSpacing = 3
+            bar.mouseover = false
+            bar.showGrid = true
+            bar.hotkeytext = true
+            bar.macrotext = false
+            bar.visibility = "[petbattle] hide; show"
+        end
+    end
+    E:UpdateAll()
+    ns.pendingBalance = nil
+end
+
+local function setupRestoBars()
+    if InCombatLockdown() then ns.pendingRestoBars = true; return end
+    local db = DruidMinimalDB
+    if not db.restoBarBackup then
+        local saved = {
+            group = 0,
+            bindings = {},
+            bars = {},
+        }
+        for _, key in ipairs(balanceKeys) do
+            saved.bindings[key] = GetBindingAction(key) or ""
+            saved.bindings["ALT-" .. key] = GetBindingAction("ALT-" .. key) or ""
+        end
+        for _, id in ipairs({ 1, 3 }) do
+            saved.bars[id] = {}
+            for _, field in ipairs(balanceFields) do saved.bars[id][field] = E.db.actionbar["bar" .. id][field] end
+        end
+        db.restoBarBackup = saved
+    end
+    db.restoBarsConfigured = true
+    syncBalanceControls(true)
+    db.restoBarsRevision = 1
+    ns.pendingRestoBars = nil
+    say("Two action rows enabled for both specs: 1-5, Q/E/R/F/G and their Alt keys. Existing spells were left in place.")
+end
+
+local function balanceKeysHelp()
+    say("1 Wrath; 2 Starfire; 3 Faerie Fire; 4 Moonkin; 5 Hurricane. Alt-1 Moonfire; Alt-2 Swarm.")
+    say("Q Roots; E Hibernate; R Innervate; F Barkskin; G Nature's Grasp. Alt: 3 racial; 4 Dash; 5 Tranquility; Q Rejuvenation; E Regrowth; R Rebirth; F Curse; G Poison. Unlearned spells leave empty slots.")
+end
+
+local function setupBalance()
+    assert(not InCombatLockdown(), "Wait until combat ends.")
+    assert(not GetCursorInfo(), "Clear your cursor first.")
+    assert(DruidMinimalDB.state == "applied", "Apply the Druid Minimal layout first.")
+    local group = assert(activeGroup(), "Could not determine the active talent group.")
+    local known = book()
+    assert(known["Insect Swarm"], "Switch to your Balance spec with Insect Swarm learned first.")
+    local db = DruidMinimalDB
+    assert(not db.balanceBackup or db.balanceBackup.group == group, "Balance setup belongs to your other spec. Switch back before changing it.")
+    if not db.balanceBackup then
+        local b = {
+            group = group,
+            actions = {},
+            bindings = {},
+            bars = {},
+        }
+        for _, first in ipairs({ 1, 25, 109 }) do
+            for i = 0, 9 do b.actions[first + i] = readAction(first + i) end
+        end
+        for _, key in ipairs(balanceKeys) do
+            b.bindings[key] = GetBindingAction(key) or ""
+            b.bindings["ALT-" .. key] = GetBindingAction("ALT-" .. key) or ""
+        end
+        for _, id in ipairs({ 1, 3 }) do
+            b.bars[id] = {}
+            for _, field in ipairs(balanceFields) do b.bars[id][field] = E.db.actionbar["bar" .. id][field] end
+        end
+        db.balanceBackup = b
+    end
+    local main = { "Wrath", "Starfire", "Faerie Fire", "Moonkin Form", "Hurricane", "Entangling Roots", "Hibernate", "Innervate", "Barkskin", "Nature's Grasp" }
+    local secondary = { "Moonfire", "Insect Swarm", known["Elune's Light"] and "Elune's Light" or known["Read Leyline"] and "Read Leyline" or "War Stomp", "Dash", "Tranquility", "Rejuvenation", "Regrowth", "Rebirth", "Remove Curse", known["Abolish Poison"] and "Abolish Poison" or "Cure Poison" }
+    local macros = { ["Moonfire"] = "DM Moonfire", ["Insect Swarm"] = "DM Swarm", ["Hurricane"] = "DM Hurricane" }
+    for g, spells in ipairs({ main, secondary }) do
+        for i, spell in ipairs(spells) do
+            local action = {}
+            if known[spell] then
+                local macro = macros[spell]
+                if macro and GetMacroIndexByName(macro) > 0 then
+                    action = { kind = "macro", name = macro }
+                else
+                    action = { kind = "spell", id = known[spell] }
+                end
+            end
+            put((g == 1 and 1 or 25) + i - 1, action)
+            if g == 1 then put(108 + i, action) end
+        end
+    end
+    syncBalanceControls(true)
+    say("Balance bars applied to this spec. /druidui balanceundo restores its previous bars.")
+    balanceKeysHelp()
+end
+
+local function undoBalance()
+    assert(not InCombatLockdown(), "Wait until combat ends.")
+    assert(not GetCursorInfo(), "Clear your cursor first.")
+    local b = assert(DruidMinimalDB.balanceBackup, "No Balance bar backup exists.")
+    assert(activeGroup() == b.group, "Switch to the Balance spec before restoring its bars.")
+    for slot, action in pairs(b.actions) do put(slot, action) end
+    local group = b.group
+    b.group = false
+    syncBalanceControls(true)
+    b.group = group
+    DruidMinimalDB.balanceBackup = nil
+    say("Previous Balance-spec bars and controls restored.")
+end
+
 local function configureDetails()
     if not (Details and Details.GetAllInstances) then return end
     for id = 1, 2 do
@@ -402,6 +579,9 @@ function ns.Audit()
     end
     if db.backup then
         for key, original in pairs(db.backup.healKitClicks) do
+            if db.giftBuffConfigured and db.giftBuffBackup and db.giftBuffBackup[key] then
+                original = { kind = "spell", name = "Gift of the Wild" }
+            end
             local current = HK.cdb.binds[key]
             if not current or current.kind ~= original.kind or current.name ~= original.name or current.spellID ~= original.spellID then
                 audit.errors[#audit.errors + 1] = "HealKit click " .. key
@@ -415,6 +595,7 @@ local function apply()
     assert(not InCombatLockdown(), "Wait until combat ends.")
     assert(not GetCursorInfo(), "Clear the item or spell on your cursor first.")
     local db = DruidMinimalDB
+    assert(not db.balanceBackup, "Use /druidui balanceundo in the Balance spec before reapplying the full layout.")
     if not db.backup then
         assert(not E.data.profiles[ns.profile], "A profile with this name already exists.")
         db.backup = snapshot()
@@ -477,10 +658,15 @@ local function restore()
     assert(not InCombatLockdown(), "Wait until combat ends.")
     assert(not GetCursorInfo(), "Clear your cursor first.")
     local db = DruidMinimalDB
+    assert(not db.balanceBackup, "Use /druidui balanceundo in the Balance spec before restoring the full layout.")
     local b = assert(db.backup, "No backup exists.")
+    local party = db.partyChatID and _G["ChatFrame" .. db.partyChatID]
+    if db.partyChatCreated and party and GetChatWindowInfo(party:GetID()) == "Party" then FCF_Close(party) end
+    db.partyChatConfigured, db.partyChatCreated, db.partyChatID = nil, nil, nil
     if ns.RestoreFishing then ns.RestoreFishing(true) end
     if ns.RestoreInventory then ns.RestoreInventory(true) end
     ns.StopRuntime(E, HK)
+    db.restoBarsConfigured, db.restoBarsRevision, db.restoBarBackup = nil, nil, nil
     for slot, action in pairs(b.actions) do put(slot, action) end
     for key in pairs(db.changedKeys or {}) do SetBinding(key) end
     for key in pairs(db.changedKeys or {}) do if b.bindings[key] then SetBinding(key, b.bindings[key]) end end
@@ -556,7 +742,11 @@ local function initialize()
     DruidMinimalDB = DruidMinimalDB or {}
     SLASH_DRUIDMINIMAL1 = "/druidui"
     SlashCmdList.DRUIDMINIMAL = function(message)
-        if message == "restore" then run(restore)
+        if message == "balance" then run(setupBalance)
+        elseif message == "balanceundo" then run(undoBalance)
+        elseif message == "restobar" then run(setupRestoBars)
+        elseif message == "gift" then run(function() ns.ConfigureGiftBuff(true) end)
+        elseif message == "restore" then run(restore)
         elseif message == "apply" then run(apply)
         elseif message == "frames" then run(function()
             assert(not InCombatLockdown(), "Wait until combat ends.")
@@ -564,17 +754,22 @@ local function initialize()
         end)
         elseif message == "icons" then run(ns.ToggleIcons)
         elseif message == "keys" then
-            say("1 Wrath; 2 Starfire; 3 Moonfire; 4 Swarm/Faerie Fire; 5 Hurricane; Q Roots; E Hibernate; R Tranquility; F Barkskin. Healing and buffs use HealKit clicks.")
+            if DruidMinimalDB.balanceBackup and activeGroup() == DruidMinimalDB.balanceBackup.group then
+                balanceKeysHelp()
+            else
+                say("1 Wrath; 2 Starfire; 3 Moonfire; 4 Swarm/Faerie Fire; 5 Hurricane; Q Roots; E Hibernate; R Tranquility; F Barkskin. Healing and buffs use HealKit clicks.")
+            end
             say("Z smart mount/forms; Shift-Z force Travel; scroll up interact; scroll down auctioneer (Shift for banker); Ctrl-scroll zoom. Ctrl-1/2/3/4/5 Bear/Cat/Travel/Aquatic/Moonkin.")
-            say("HealKit: left Rejuvenation, right Regrowth, middle Swiftmend; Shift-left NS, Shift-right Thorns, Shift-middle Mark; Ctrl-left Curse, Ctrl-right Poison, Ctrl-middle Nature's Grasp; Alt-left Wild Growth, Alt-right Touch, Alt-middle Rebirth; Alt-Shift-left Innervate.")
+            say("HealKit buffs: Ctrl-middle Gift of the Wild; Ctrl-right Thorns. Hover a HealKit frame to see your other current click bindings.")
         else
             ns.Audit()
-            say("State: " .. tostring(DruidMinimalDB.state) .. ". /druidui keys | frames | icons | apply | restore; /fr for reminders; /ls for layers.")
+            say("State: " .. tostring(DruidMinimalDB.state) .. ". /druidui balance | balanceundo | restobar | gift | keys | frames | icons | apply | restore; /fr for reminders; /ls for layers.")
         end
     end
     frame:RegisterEvent("SPELLS_CHANGED")
     frame:RegisterEvent("PLAYER_REGEN_ENABLED")
     frame:RegisterEvent("PLAYER_LOGOUT")
+    frame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
     if DruidMinimalDB.state == "applied" and (DruidMinimalDB.version or 0) == 2 then
         if InCombatLockdown() then ns.pendingUpgrade = true else run(upgradeAccessibility) end
     elseif not DruidMinimalDB.state or (DruidMinimalDB.state ~= "restored" and (DruidMinimalDB.version or 0) < 3) then
@@ -584,12 +779,22 @@ local function initialize()
         run(function() ns.StartRuntime(E, HK) end)
         ns.Audit()
     end
-    if DruidMinimalDB.state == "applied" then run(fixTravel) end
+    if DruidMinimalDB.state == "applied" then
+        run(fixTravel)
+        run(configureParty)
+        if DruidMinimalDB.restoBarsRevision ~= 1 then run(setupRestoBars) end
+    end
+    if DruidMinimalDB.balanceBackup then run(syncBalanceControls) end
 end
 
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_REGEN_ENABLED" and ns.pendingParty then run(configureParty) end
+    if event == "PLAYER_REGEN_ENABLED" and ns.pendingRestoBars then run(setupRestoBars) end
     if event == "PLAYER_LOGIN" then C_Timer.After(2, initialize)
+    elseif event == "ACTIVE_TALENT_GROUP_CHANGED" and E and HK then
+        C_Timer.After(1, function() run(syncBalanceControls) end)
+    elseif event == "PLAYER_REGEN_ENABLED" and ns.pendingBalance then run(syncBalanceControls)
     elseif event == "PLAYER_LOGOUT" and E and HK then ns.Audit()
     elseif event == "PLAYER_REGEN_ENABLED" and ns.pendingApply then ns.pendingApply = nil; run(apply)
     elseif event == "PLAYER_REGEN_ENABLED" and ns.pendingUpgrade then ns.pendingUpgrade = nil; run(upgradeAccessibility)
