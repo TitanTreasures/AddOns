@@ -2,7 +2,8 @@
 ## Title: HealKit: Healing Frames
 ## Notes: Healing frames for WoW Forever. Put your heals on your mouse buttons. /healkit to set up.
 ## Author: Ozwald
-## Version: 1.17.3
+## Version: 1.17.3-local.1
+## X-Upstream-Version: 1.17.3
 ## X-Curse-Project-ID: 1740280
 ## IconTexture: Interface\AddOns\HealKit\Media\Logo
 ## AddonCompartmentFunc: HealKit_OnAddonCompartmentClick

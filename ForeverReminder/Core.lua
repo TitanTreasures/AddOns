@@ -294,6 +294,7 @@ local function InitDB()
     local h = charDB.instSnooze
     if type(h) ~= "table" or type(h.keys) ~= "table" then charDB.instSnooze = { keys = {} } end
     charDB.bgSnooze = nil                               -- Vorgänger, galt nur im Schlachtfeld
+    if ns.Consumables then ns.Consumables.Init(db, charDB, RequestUpdate) end
 end
 
 local function InitRules()
@@ -1898,6 +1899,8 @@ local function Row_OnClick(self, button)
         FixGear(e)
     elseif e.kind == "track" then
         Track.Enable(e.trackSpell)
+    elseif e.kind == "stock" and ns.Consumables then
+        ns.Consumables.Search()
     end
 end
 
@@ -2128,6 +2131,14 @@ Evaluate = function()
         end
         n = Stone.Add(s, now, n)
         n = Reag.Add(s, now, n)
+        if ns.Consumables and not s.taxi and not s.bg and not Snoozed("consumable_stock", now) then
+            local nearAuction = ns.Consumables.NearAuction()
+            local needs = ns.Consumables.Needs(s.level, nearAuction, xpFoodCount)
+            if #needs > 0 then
+                n = n + 1
+                ns.Consumables.Fill(NewEntry(n), needs, nearAuction)
+            end
+        end
         local track = (not Snoozed("track", now)) and Track.Pick(s)
         if track then
             n = n + 1
@@ -2518,6 +2529,7 @@ ns.core = {
     RefreshProfessions = ScanProfessions,
     reagentEntries = Reag.entries,
     RefreshReagents = Reag.Refresh,
+    stock = ns.Consumables,
     OwnSettings = function() return charDB.ownSettings and true or false end,
     OwnSettingsActive = function() return db ~= ForeverReminderDB end,      -- so geladen (bis zum Neuladen)
     SetOwnSettings = SetOwnSettings,

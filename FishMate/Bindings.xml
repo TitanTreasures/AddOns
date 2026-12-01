@@ -1,0 +1,16 @@
+<Bindings>
+    <Binding name="FISHMATE_TOGGLE" header="FISHMATE">
+        FishMate_ToggleMode()
+    </Binding>
+    <Binding name="FISHMATE_PANEL">
+        FishMate_TogglePanel()
+    </Binding>
+    <Binding name="FISHMATE_HERE">
+        FishMate_WhatHere()
+    </Binding>
+    <Binding name="FISHMATE_PADMENU">
+        FishMate_PadMenu()
+    </Binding>
+    <Binding name="CLICK FishMateCastButton:LeftButton">
+    </Binding>
+</Bindings>

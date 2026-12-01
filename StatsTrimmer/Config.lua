@@ -154,6 +154,24 @@ ns.COLOR_KINDS = {
 		sample = { 17 },
 	},
 	{
+		key = "itemStrength",
+		group = "attributes",
+		stat = "ITEM_MOD_STRENGTH_SHORT",
+		sample = { 12 },
+	},
+	{
+		key = "itemAgility",
+		group = "attributes",
+		stat = "ITEM_MOD_AGILITY_SHORT",
+		sample = { 8 },
+	},
+	{
+		key = "itemSpirit",
+		group = "attributes",
+		stat = "ITEM_MOD_SPIRIT_SHORT",
+		sample = { 10 },
+	},
+	{
 		key = "attackPower",
 		group = "attack",
 		stat = "ITEM_MOD_ATTACK_POWER_SHORT",
@@ -205,6 +223,12 @@ ns.COLOR_KINDS = {
 		group = "defense",
 		stat = "ITEM_MOD_DEFENSE_SKILL_RATING_SHORT",
 		sample = { 3 },
+	},
+	{
+		key = "itemArmor",
+		group = "defense",
+		stat = "ARMOR",
+		sample = { 120 },
 	},
 	{
 		key = "dodgeRating",
@@ -588,6 +612,9 @@ ns.DEFAULTS = {
 		-- Item attributes
 		itemStamina = { r = 255 / 255, g = 170 / 255, b = 102 / 255 }, -- #FFAA66
 		itemIntellect = { r = 102 / 255, g = 170 / 255, b = 255 / 255 }, -- #66AAFF
+		itemStrength = { r = 255 / 255, g = 119 / 255, b = 119 / 255 }, -- #FF7777
+		itemAgility = { r = 153 / 255, g = 221 / 255, b = 102 / 255 }, -- #99DD66
+		itemSpirit = { r = 204 / 255, g = 153 / 255, b = 255 / 255 }, -- #CC99FF
 		-- Attack
 		attackPower = { r = 255 / 255, g = 85 / 255, b = 85 / 255 }, -- #FF5555
 		attackPowerVs = { r = 255 / 255, g = 153 / 255, b = 68 / 255 }, -- #FF9944
@@ -598,6 +625,7 @@ ns.DEFAULTS = {
 		weaponSkill = { r = 212 / 255, g = 180 / 255, b = 131 / 255 }, -- #D4B483
 		-- Defense
 		defense = { r = 85 / 255, g = 153 / 255, b = 255 / 255 }, -- #5599FF
+		itemArmor = { r = 153 / 255, g = 204 / 255, b = 221 / 255 }, -- #99CCDD
 		dodgeRating = { r = 85 / 255, g = 238 / 255, b = 170 / 255 }, -- #55EEAA
 		parryRating = { r = 102 / 255, g = 221 / 255, b = 255 / 255 }, -- #66DDFF
 		blockRating = { r = 153 / 255, g = 153 / 255, b = 255 / 255 }, -- #9999FF

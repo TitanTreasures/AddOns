@@ -31,14 +31,14 @@ function ns.HookScrap()
   local original = Scrap.IsJunk
   Scrap.IsJunk = function(self, id, ...)
     local junk = original(self, id, ...)
-    if KeepOrSellDB.reviewNonGrey then
-      local quality = id and select(3, C_Item.GetItemInfo(id))
-      if quality ~= 0 then return false end -- non-grey stacks require the review button
-    end
     -- explicitly marked as junk or not junk in Scrap by the player
     if not id then return junk end
     if KeepOrSellDB.protectAllProfessionRecipes and ns.IsKeepVerdict(Verdict(id, ...)) then return false end
     if self.junk and self.junk[id] ~= nil then return junk end
+    if KeepOrSellDB.reviewNonGrey then
+      local quality = select(3, C_Item.GetItemInfo(id))
+      if quality ~= 0 then return false end -- unmarked non-grey stacks require review
+    end
     -- Scrap's automatic doesn't know what quests or professions need
     if junk then
       local verdict = Verdict(id, ...)

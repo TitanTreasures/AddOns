@@ -4,7 +4,8 @@
 ## Notes: Reminds you about Carrot on a Stick, Argent Dawn Commission, Onyxia Scale Cloak, swim cloak, weapon stones, XP food, sleeping bag, camp tent, class buffs, gathering tracking and tools.
 ## Notes-deDE: Erinnert an Karotte am Stiel, Anstecknadel der Argentumdämmerung, Onyxiaschuppenumhang, Schwimm-Umhang, Waffensteine, XP-Food, Schlafsack, Lagerzelt, Klassen-Buffs, Sammel-Verfolgung und Werkzeug.
 ## Author: citizen-17
-## Version: 2.6.1
+## Version: 2.6.1-local.1
+## X-Upstream-Version: 2.6.1
 ## X-License: GPL-3.0-or-later
 ## SavedVariables: ForeverReminderDB
 ## SavedVariablesPerCharacter: ForeverReminderCharDB
@@ -12,5 +13,6 @@
 Locale.lua
 Rules.lua
 ClassBuffs.lua
+Consumables.lua
 Core.lua
 Options.lua

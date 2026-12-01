@@ -1,5 +1,17 @@
 # Headset fishing
 
+## Current setup — 1 December 2026
+
+**BetterFishing has been replaced by [FishMate 1.12.7](https://www.curseforge.com/wow/addons/fishmate-one-key-fishing/files/9809537).** Its original source is unchanged. FishMate provides the visible skill, lure and pole controls requested for this setup. `/fm` opens its settings; its fishing panel and WoW keybindings provide the actions. Each cast/reel-in still requires player input, standing near suitable water and facing the bobber.
+
+Cedric's saved FishMate settings enable the panel, preparation and automatic lure use, and disable automatic junk selling, emotes and social sharing. These are local settings outside Git, so a friend's fresh installation should review FishMate defaults. DruidMinimal 3.1.2 recognizes FishMate and no longer attempts to configure BetterFishing while FishMate is loaded. It does not automatically transfer the old Mouse 5 binding; choose a FishMate keybinding in WoW's settings. `/druidfish restore` remains available to undo the old binding/options from the saved backup.
+
+The removed BetterFishing directory and the original FishMate archive are backed up outside AddOns under `CodexBackups/FishingSetup-2026-12-01`. The addon replacement happened before the collection's seven-day update rule was requested; the December 1 audit retains the installed version and does not install a further update. Fully restart after replacing an addon. FishMate's panel was observed live; the later legacy guard has syntax/simulated verification.
+
+## Previous BetterFishing setup — historical
+
+The following describes the earlier setup and its undo data, not the current fishing addon.
+
 Installed [Better Fishing 66](https://www.curseforge.com/wow/addons/better-fishing/files/9278893), the official stable release supporting Forever 1.60.1 / interface 16001. The six original addon files are unmodified.
 
 Restart WoW to discover the addon. For Cedric Twigory, DruidMinimal configures these options once:

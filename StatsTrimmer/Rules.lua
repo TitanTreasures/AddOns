@@ -25,17 +25,29 @@ local ENGLISH_NAMES = ns.ENGLISH_NAMES
 local ITEM_ATTRIBUTES = {
 	{ key = "ITEM_MOD_STAMINA_SHORT", kind = "itemStamina" },
 	{ key = "ITEM_MOD_INTELLECT_SHORT", kind = "itemIntellect" },
+	{ key = "ITEM_MOD_STRENGTH_SHORT", kind = "itemStrength" },
+	{ key = "ITEM_MOD_AGILITY_SHORT", kind = "itemAgility" },
+	{ key = "ITEM_MOD_SPIRIT_SHORT", kind = "itemSpirit" },
 }
 
--- Only a plain attribute bonus ("+9 Stamina") whose name and value match this item. Its original text is kept.
+-- Only a plain attribute bonus ("+9 Stamina") or armor line whose name and value match this item.
+-- Armor uses the client's localized template ("120 Armor"), without the attributes' leading plus.
 function ns.GetItemAttributeKind(text, stats, context)
+	local kind = nil
 	local foldedText = context.FoldCase(text)
 	for _, attribute in ipairs(ITEM_ATTRIBUTES) do
 		local value, name = stats[attribute.key], context.GetStatName(attribute.key)
 		if value and name and foldedText == context.FoldCase(FormatLine(value, false, name)) then
-			return attribute.kind
+			kind = attribute.kind
+			break
 		end
 	end
+
+	local armor = stats.RESISTANCE0_NAME
+	if not kind and armor and context.armorFormat and foldedText == context.FoldCase(context.armorFormat:format(armor)) then
+		kind = "itemArmor"
+	end
+	return kind
 end
 
 -- Creature types a stat can be restricted to: stat key suffix -> creature type ID and output label.

@@ -153,10 +153,10 @@ local function ReplaceEquipLine(tooltip, lineData)
 	return true
 end
 
--- Colors the item's Stamina and Intellect bonuses, keeping the client's original wording
+-- Colors the item's primary attributes and armor, keeping the client's original wording
 local function ReplaceAttributeLine(tooltip, lineData)
 	local text = lineData.leftText
-	if not CanReplace(tooltip, text, "+", "combat") then
+	if not CanReplace(tooltip, text, "", "combat") then
 		return false
 	end
 	local link = GetProcessingItem(tooltip)
@@ -167,6 +167,7 @@ local function ReplaceAttributeLine(tooltip, lineData)
 	local kind = ns.GetItemAttributeKind(text, stats, {
 		GetStatName = ns.GetClientStatName,
 		FoldCase = ns.FoldCase,
+		armorFormat = ns.GetClientText("ARMOR_TEMPLATE"),
 	})
 	local color = ns.db and ns.db.colors[kind]
 	if not color then

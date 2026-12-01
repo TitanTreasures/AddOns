@@ -12,6 +12,10 @@ local function say(message)
 end
 
 local function configure(force)
+    if FishMate_TogglePanel then
+        if force then say("FishMate is installed. Use its fishing panel for your pole, lures and skill; /fm opens its options.") end
+        return
+    end
     DruidMinimalDB = DruidMinimalDB or {}
     local db = DruidMinimalDB
     if not force and (db.fishingState == "restored" or db.fishingRevision == 1) then return end
@@ -56,6 +60,7 @@ SLASH_DRUIDFISH1 = "/druidfish"
 SlashCmdList.DRUIDFISH = function(message)
     if message == "restore" then run(function() ns.RestoreFishing(false) end)
     elseif message == "apply" then run(function() configure(true) end)
+    elseif FishMate_TogglePanel then say("FishMate: use the fishing panel for pole, lures and skill. /fm: options. /druidfish restore: undo the old Better Fishing binding.")
     else say("Mouse 5: cast, click at the splash to reel in, click again to recast. /bf: options; /druidfish apply | restore.") end
 end
 

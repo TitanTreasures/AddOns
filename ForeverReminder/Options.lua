@@ -154,7 +154,7 @@ local function AddNumber(cb, x, y, text, n)
     box:SetScript("OnLeave", HideTooltip)
     local unit = host:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     unit:SetPoint("RIGHT", box, "LEFT", -8, 0)
-    unit:SetText(T["unter"])
+    unit:SetText(n.unit or T["unter"])
     box.get, box.tip, box.baseText, box.unit = n.get, n.tip, text, unit
     cb.number = box
     numbers[#numbers + 1] = box
@@ -530,12 +530,42 @@ local function BuildProf(x, y)
     return y
 end
 
+local function BuildStock(x, y)
+    local core, db = ns.core, ns.core.GetDB()
+    local stock = core.stock
+    y = AddHeader(x, y, T["Consumables"])
+    if not stock or not db.stock then return AddHint(x, y, T["Restart WoW to load the consumable module."]) end
+    local enabled = function() return db.stock.enabled end
+    y = AddCheck(x, y, T["Track my Balance / Restoration supplies"], nil,
+        enabled, function(v) db.stock.enabled = v; core.Changed() end)
+    y = AddHint(x, y, T["Only warns at low stock, or near an auction house when below target. Bags only; bank and mail do not count."])
+    y = AddHint(x, y, T["Right-hand numbers are restock targets. Swiftness defaults to one full stack. Hover the reminder for the shopping list."])
+    y = AddSlider(x, y, T["Low-stock threshold"], nil, 5, 75, 5,
+        function(v) return format("%d %%", v) end,
+        function() return db.stock.warnPercent end, function(v) db.stock.warnPercent = floor(v + 0.5); core.Changed() end)
+    for _, group in ipairs(stock.groups) do
+        local entry = group
+        y = AddCheck(x, y, entry.label, nil,
+            function() return stock.GroupEnabled(entry) end,
+            function(v) stock.SetGroup(entry, "enabled", v) end,
+            { parentGet = enabled, number = {
+                get = function() return stock.Limits(entry) end,
+                set = function(v) stock.SetGroup(entry, "target", max(1, min(999, floor(v)))) end,
+                tip = T["How many to carry after restocking."],
+                unit = T["target"],
+            } })
+    end
+    y = AddHint(x, y - 8, T["Budget picks use your Auctionator prices (up to 7 days old). No price means unpriced, never free. Water can be bought from vendors or conjured by a mage."])
+    return y
+end
+
 local PAGES = {
     { key = "main",  title = T["Allgemein"],  build = BuildMain },
     { key = "xp",    title = T["Erfahrung"],  build = BuildXP },
     { key = "class", title = T["Klasse"],     build = BuildClass },
     { key = "gear",  title = T["Ausrüstung"], build = BuildGear },
     { key = "prof",  title = T["Berufe"],     build = BuildProf },
+    { key = "stock", title = T["Consumables"], build = BuildStock },
 }
 
 -------------------------------------------------------------------------------

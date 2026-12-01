@@ -229,11 +229,13 @@ function ns.StartRuntime(engine, kit)
         hooksecurefunc(HK, "UpdateTimerFont", function() if enabled() then ns.HealKitFonts() end end)
     end
     ns.ApplyRuntime()
+    ns.StartPotionAlerts()
 end
 
 function ns.StopRuntime(engine, kit)
     E, HK = engine, kit
     active = false
+    ns.StopPotionAlerts()
     local db = DruidMinimalDB
     for key, saved in pairs(db.giftBuffBackup or {}) do
         local binding = HK.cdb.binds[key]
@@ -297,3 +299,138 @@ events:SetScript("OnEvent", function()
         if not ok then DruidMinimalDB.runtimeError = tostring(err) end
     end)
 end)
+
+-- Item-button cues are kept here so updating Glowing Bars does not erase them.
+do
+    local potionKinds = {
+        [118] = "health", [858] = "health", [929] = "health", [1710] = "health", [3928] = "health", [13446] = "health",
+        [2455] = "mana", [3385] = "mana", [3827] = "mana", [6149] = "mana", [13443] = "mana", [13444] = "mana",
+    }
+    local colors = {
+        health = { 1, 0.15, 0.15, 1 },
+        mana = { 0.15, 0.5, 1, 1 },
+    }
+    local overlays = {}
+    local glow, buttons, curve
+    local elapsed = 0
+    local key = "DruidMinimalPotions"
+    local ticker = CreateFrame("Frame")
+
+    local function readable(value)
+        local result = not issecretvalue or not issecretvalue(value)
+        return result
+    end
+
+    local function resourceAlpha(kind)
+        local alpha = 0
+        local current, maximum
+        if kind == "health" then current, maximum = UnitHealth("player"), UnitHealthMax("player")
+        else current, maximum = UnitPower("player", 0), UnitPowerMax("player", 0) end
+        if readable(current) and readable(maximum) then
+            if maximum and maximum > 0 and current and current < maximum * 0.1 then alpha = 1 end
+        elseif curve then
+            -- Native curves can drive opacity without inspecting restricted combat values.
+            local ok, value
+            if kind == "health" then ok, value = pcall(UnitHealthPercent, "player", true, curve)
+            else ok, value = pcall(UnitPowerPercent, "player", 0, false, curve) end
+            if ok then alpha = value end
+        end
+        return alpha
+    end
+
+    local function potionOnButton(button)
+        local id = nil
+        local kind, action = button:GetAction()
+        if kind == "action" then kind, action = GetActionInfo(action) end
+        if kind == "macro" and GetMacroItem then
+            local _, link = GetMacroItem(action)
+            action = link
+            kind = "item"
+        end
+        if kind == "item" and readable(action) then
+            id = type(action) == "number" and action or tonumber(tostring(action):match("item:(%d+)")) or tonumber(action)
+        end
+        return id
+    end
+
+    local function potionReady(id)
+        local ready = false
+        if (C_Item.GetItemCount(id, false, false) or 0) > 0 and C_Item.IsUsableItem(id) then
+            local ok, start, duration, available = pcall(C_Container.GetItemCooldown, id)
+            if ok and readable(start) and readable(duration) and readable(available) then
+                ready = (available == 1 or available == true) and type(start) == "number" and type(duration) == "number"
+                    and (duration == 0 or start + duration <= GetTime())
+            end
+        end
+        return ready
+    end
+
+    local function clearOverlay(entry)
+        if entry.kind then glow.ProcGlow_Stop(entry.frame, key) end
+        entry.kind = nil
+        entry.frame:Hide()
+    end
+
+    function ns.RefreshPotionAlerts()
+        local shown = {}
+        if enabled() and E.mynameRealm == "Cedric Twigory" and not UnitIsDeadOrGhost("player") and not UnitOnTaxi("player") then
+            local alpha = { health = resourceAlpha("health"), mana = resourceAlpha("mana") }
+            for button in pairs(buttons:GetAllButtons()) do
+                local id = potionOnButton(button)
+                local kind = potionKinds[id]
+                if kind and button:IsVisible() and potionReady(id) then
+                    local opacity = alpha[kind]
+                    if not readable(opacity) or (type(opacity) == "number" and opacity > 0) then
+                        local entry = overlays[button]
+                        if not entry then
+                            local frame = CreateFrame("Frame", nil, button)
+                            frame:SetAllPoints(button)
+                            frame:EnableMouse(false)
+                            frame:SetAlpha(0)
+                            entry = { frame = frame }
+                            overlays[button] = entry
+                        end
+                        if entry.kind ~= kind then
+                            clearOverlay(entry)
+                            glow.ProcGlow_Start(entry.frame, { key = key, color = colors[kind], startAnim = false, duration = 0.8 })
+                            entry.kind = kind
+                        end
+                        entry.frame:SetAlpha(opacity)
+                        entry.frame:Show()
+                        shown[button] = true
+                    end
+                end
+            end
+        end
+        for button, entry in pairs(overlays) do
+            if not shown[button] then clearOverlay(entry) end
+        end
+    end
+
+    function ns.StartPotionAlerts()
+        glow = LibStub("LibCustomGlow-1.0", true)
+        buttons = LibStub("LibActionButton-1.0-ElvUI", true)
+        if not glow or not buttons then return end
+        if not curve and C_CurveUtil and Enum and Enum.LuaCurveType then
+            curve = C_CurveUtil.CreateCurve()
+            curve:SetType(Enum.LuaCurveType.Linear)
+            curve:AddPoint(0, 1)
+            curve:AddPoint(0.099999, 1)
+            curve:AddPoint(0.1, 0)
+            curve:AddPoint(1, 0)
+        end
+        elapsed = 0
+        ticker:SetScript("OnUpdate", function(_, seconds)
+            elapsed = elapsed + seconds
+            if elapsed < 0.2 then return end
+            elapsed = 0
+            ns.RefreshPotionAlerts()
+        end)
+        ns.RefreshPotionAlerts()
+    end
+
+    function ns.StopPotionAlerts()
+        ticker:SetScript("OnUpdate", nil)
+        for _, entry in pairs(overlays) do clearOverlay(entry) end
+    end
+end

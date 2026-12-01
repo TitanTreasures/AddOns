@@ -1,5 +1,19 @@
 # Druid Minimal 3
 
+## Potion flashes — collection 1.1.0 (1 December 2026)
+
+DruidMinimal **3.2.0** flashes your visible healing-potion buttons **red below 10% health**, and mana-potion buttons **blue below 10% mana**. Put the potions on a visible ElvUI action bar. Standard healing/mana potion tiers and item macros resolved by WoW are supported. Mana is checked from your mana pool even in a form that displays rage or energy; a potion still needs to be usable in your current state.
+
+The potion must be carried, usable and off cooldown. Flashes clear at 10% or above, while on shared potion cooldown, if you run out, when a button is changed/hidden, on death/taxi, and when `/druidui restore` stops the preset. The helper adds only its own glow; your spells, items, bindings and existing spell flashes are preserved. It never uses the potion for you. This remains part of Cedric Twigory's personal preset.
+
+Run **`/reload`** to load this change. Source: `Features.lua`; the original Glowing Bars package is unchanged. 54 simulated checks passed; live rendering and low-resource behavior still require confirmation in game.
+
+## Collection release 1.0.0 (1 December 2026)
+
+DruidMinimal is now 3.1.2. It recognizes the replacement FishMate fishing panel without trying to configure BetterFishing. Fresh inventory setup defaults to Scrap automatic repair and unrestricted junk-sale batches; existing settings are preserved. The local KeepOrSell integration honors explicit Scrap junk marks while retaining protected-item checks. See the current notes in the fishing/inventory guides; older sections describe the original setup.
+
+The collection has [versioned patch notes](../CHANGELOG.md), an [addon customization inventory](../docs/ADDONS.md), and a [seven-day update policy](../docs/MAINTENANCE.md). This preset remains restricted to Cedric Twigory; copying it does not apply the UI to friends' characters. The installed Arial font is a personal Windows copy and is not relicensed by the project. RestedXP and account settings stay outside new Git commits.
+
 ## Restoration bars, repair and Gift update (30 November 2026)
 
 The next `/reload` enables ElvUI auto repair with your own gold and enables two ten-button action rows for both Restoration and Balance. The main row uses `1-5, Q/E/R/F/G`; the second row uses those keys with Alt. This migration changes visibility and bindings only: it does not clear, fill or move any spell, item or macro slot. Later manual edits to keys and bar settings are no longer reset when switching specs. To fill the new row, drag spells onto it while in Restoration. Shift-drag an existing locked action to move it. `/druidui restobar` reapplies the two-row controls if needed; `/druidui balance` still explicitly rebuilds the Balance spell layout and should not be used to enable the Resto bar.

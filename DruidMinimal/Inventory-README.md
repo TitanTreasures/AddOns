@@ -1,5 +1,13 @@
 # Category bags and vendor review
 
+## Current vendor preferences — 1 December 2026
+
+Cedric now uses **Alt+J while hovering an item** to toggle Scrap's junk mark. This marks an item ID, so all copies and future drops may sell on the next merchant visit. Scrap automatic selling/repair and Baganator junk icons are enabled; the twelve-stack safety limit is disabled. These live preferences are saved outside Git. Existing manual settings are preserved; DruidMinimal's fresh inventory defaults now also enable repair and remove that cap.
+
+KeepOrSell was disabled in the live character inspected on December 1. For characters using it, the local integration now honors explicit Scrap junk marks before the non-grey review restriction. Protected items and explicit keep marks still win. Unmarked non-grey candidates still require individual review. This changes the earlier “all non-grey require review, even manual marks” rule below. The per-stack review safeguards remain unchanged.
+
+## Original inventory setup — 29 November 2026
+
 Installed stable Forever/interface 16001 releases:
 
 | Addon | Version | CurseForge file |

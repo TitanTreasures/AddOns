@@ -17,7 +17,7 @@ local policy = {
     share = false, accountMode = false, destroy = false, hints = false,
     lootCoins = false, rewardCoin = false, bagValue = true, setupHidden = true,
 }
-local scrapPolicy = { sell = true, safe = true, destroy = false, learn = false, repair = false }
+local scrapPolicy = { sell = true, safe = false, destroy = false, learn = false, repair = true }
 local charPolicy = { equip = false, unusable = false, consumable = false }
 
 local function copy(v)

@@ -1,0 +1,13 @@
+# RestedXP and purchased guide content stay installed locally, outside Git.
+/RXPGuides/
+/RXPGuides*.rar
+/RXPGuides*.zip
+
+# Personal account data and local build/download artifacts are not shareable presets.
+/WTF/
+/Cache/
+/Logs/
+/CodexBackups/
+*.bak
+__pycache__/
+*.py[cod]

@@ -1,0 +1,541 @@
+{
+  "Auctionator": {
+    "version": "357",
+    "releaseFileId": 9879114,
+    "projectId": 6124,
+    "archiveSha256": "D93F72A83226C7E549F15638FB1BA918F87FC910ED69E88EDFD093CBE0FFDFA7",
+    "upstreamFileCount": 698,
+    "changes": []
+  },
+  "Baganator": {
+    "version": "870",
+    "releaseFileId": 9826681,
+    "projectId": 914482,
+    "archiveSha256": "0115C8F6AFA673C80E29D2B4A63443C304447E75F42F6C6A49197B7436D8A003",
+    "upstreamFileCount": 181,
+    "changes": []
+  },
+  "CraftersJournal": {
+    "version": "0.73.0",
+    "releaseFileId": 9865843,
+    "projectId": 1752523,
+    "archiveSha256": "9F94A308DA0A6F8A48D57C4CEC7DFB54FB9378FA353F3FCA94103265C1573DF0",
+    "upstreamFileCount": 87,
+    "changes": []
+  },
+  "DBM-Core": {
+    "version": "12.1.26",
+    "releaseFileId": 9840002,
+    "projectId": 3358,
+    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
+    "upstreamFileCount": 405,
+    "changes": []
+  },
+  "DBM-Lairs-Midnight": {
+    "version": "12.1.26",
+    "releaseFileId": 9840002,
+    "projectId": 3358,
+    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
+    "upstreamFileCount": 7,
+    "changes": []
+  },
+  "DBM-Brawlers": {
+    "version": "",
+    "releaseFileId": 9840002,
+    "projectId": 3358,
+    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
+    "upstreamFileCount": 22,
+    "changes": []
+  },
+  "DBM-VPVEM": {
+    "version": "a8e9f0e",
+    "releaseFileId": 9840002,
+    "projectId": 3358,
+    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
+    "upstreamFileCount": 453,
+    "changes": []
+  },
+  "DBM-Raids-Midnight": {
+    "version": "12.1.26",
+    "releaseFileId": 9840002,
+    "projectId": 3358,
+    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
+    "upstreamFileCount": 22,
+    "changes": []
+  },
+  "DBM-StatusBarTimers": {
+    "version": "12.1.26",
+    "releaseFileId": 9840002,
+    "projectId": 3358,
+    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
+    "upstreamFileCount": 4,
+    "changes": []
+  },
+  "DBM-Midnight": {
+    "version": "12.1.26",
+    "releaseFileId": 9840002,
+    "projectId": 3358,
+    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
+    "upstreamFileCount": 5,
+    "changes": []
+  },
+  "DBM-GUI": {
+    "version": "12.1.26",
+    "releaseFileId": 9840002,
+    "projectId": 3358,
+    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
+    "upstreamFileCount": 45,
+    "changes": []
+  },
+  "DeleteCheapestItem": {
+    "version": "v1.13.0",
+    "releaseFileId": 9892898,
+    "projectId": 1710300,
+    "archiveSha256": "4CFA329C672B33E18BB268B1811D790E54B4A6047E40B5B1786781A2296F5D27",
+    "upstreamFileCount": 20,
+    "changes": []
+  },
+  "Details_Compare2": {
+    "version": "",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 6,
+    "changes": []
+  },
+  "Details_DataStorage": {
+    "version": "",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 7,
+    "changes": []
+  },
+  "Details_EncounterDetails": {
+    "version": "",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 25,
+    "changes": []
+  },
+  "Details": {
+    "version": "#Details.20261124.15450.172",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 562,
+    "changes": []
+  },
+  "Details_Vanguard": {
+    "version": "",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 18,
+    "changes": []
+  },
+  "Details_TinyThreat": {
+    "version": "",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 21,
+    "changes": []
+  },
+  "Details_RaidCheck": {
+    "version": "",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 20,
+    "changes": []
+  },
+  "Details_Streamer": {
+    "version": "",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 17,
+    "changes": []
+  },
+  "EasyMarksForever": {
+    "version": "0.1.11-rc1",
+    "releaseFileId": 9368759,
+    "projectId": 1723093,
+    "archiveSha256": "D385DCF70F70C0BCB16C4B846B7F7CAA5BE00FF4FF7458BB1EA53FF6D19603FE",
+    "upstreamFileCount": 11,
+    "changes": []
+  },
+  "ExplorersMap": {
+    "version": "1.3.0",
+    "releaseFileId": 9776118,
+    "projectId": 1797877,
+    "archiveSha256": "C68F8735D25519DC2C0069A5E3170239E1778C74FDC2C376B0E03900507B8001",
+    "upstreamFileCount": 21,
+    "changes": []
+  },
+  "FishMate": {
+    "version": "1.12.7",
+    "releaseFileId": 9809537,
+    "projectId": 1789917,
+    "archiveSha256": "46F4AFB696815A2FB72274664F0324AFE446DBA690A8AE77211A72F1AB37BE6B",
+    "upstreamFileCount": 52,
+    "changes": []
+  },
+  "ForeverDungeonJournal": {
+    "version": "2.1.8",
+    "releaseFileId": 9869841,
+    "projectId": 1707971,
+    "archiveSha256": "DF7B3BF37459AF68FF8A2BD66F072D0B59499FB4D8E0B5087597B8F462B53CAA",
+    "upstreamFileCount": 864,
+    "changes": []
+  },
+  "ForeverLevelingBiS": {
+    "version": "v1.7.2",
+    "releaseFileId": 9883684,
+    "projectId": 1719370,
+    "archiveSha256": "4DEE23E834DB9AE5A65F186839973453A89A75AE8DA6FDD0EDE9208C2F76179F",
+    "upstreamFileCount": 139,
+    "changes": []
+  },
+  "ForeverQuestTint": {
+    "version": "0.7.6",
+    "releaseFileId": 9643872,
+    "projectId": 1703732,
+    "archiveSha256": "F669651D2D8EA04D81BE36190307A28BC09BFD6D2632A8A5A819C4BE77722B30",
+    "upstreamFileCount": 12,
+    "changes": []
+  },
+  "ForeverReminder": {
+    "version": "2.6.1-local.1",
+    "releaseFileId": 9820809,
+    "projectId": 1829622,
+    "archiveSha256": "2CB6C57658FEDDAD4098E14F2D82E77B1D3581927FDFFAB084AFECD8CE1133BC",
+    "upstreamFileCount": 7,
+    "changes": [
+      {
+        "file": "Consumables.lua",
+        "status": "added",
+        "installedSha256": "A33A0D6B3C8DD47D44889A083C758444DD00FB5FAACEEF867DB04F681677DF4B"
+      },
+      {
+        "file": "Core.lua",
+        "status": "modified",
+        "installedSha256": "718587AC6AC09A4877C70BF65BAFCF0FDC480795EB206A7606D660BD246022C9"
+      },
+      {
+        "file": "ForeverReminder.toc",
+        "status": "modified",
+        "installedSha256": "0E6D5E44DCE1D312594C8258DD4421FB6FDD89E6121B246BA10D9FCEE35CDC5C"
+      },
+      {
+        "file": "LOCAL-CHANGES.md",
+        "status": "added",
+        "installedSha256": "DD19DC394E6F547325B87802F7DC72C68661BBA61D66A1CC9B18BCFBF2C0C951"
+      },
+      {
+        "file": "Options.lua",
+        "status": "modified",
+        "installedSha256": "C8CCA9257B22DCEBCCF3F27430B94A3C5C0FCFCE949B2454E59C3B97337FE0F7"
+      }
+    ]
+  },
+  "ForeverTrainer": {
+    "version": "1.1.0",
+    "releaseFileId": 9433487,
+    "projectId": 1702587,
+    "archiveSha256": "21CC3383A91438FD3DAC2760992ECBD32821717DBB046F2936AACEA9A000A71F",
+    "upstreamFileCount": 33,
+    "changes": []
+  },
+  "GlowingBars": {
+    "version": "4.5.1",
+    "releaseFileId": 9837303,
+    "projectId": 1754997,
+    "archiveSha256": "F745F0E865F2925F805E639F1B5D2EA890615D0CEDB9789015CC6A1F4F8F3228",
+    "upstreamFileCount": 4,
+    "changes": []
+  },
+  "HealKit": {
+    "version": "1.17.3",
+    "releaseFileId": 9874421,
+    "projectId": 1740280,
+    "archiveSha256": "85E86041D4E50D44E039AFE6ADF084B7ADA65473B6E3FE025AE0A46DAE89F4C9",
+    "upstreamFileCount": 78,
+    "changes": [
+      {
+        "file": "BuffHelper.lua",
+        "status": "modified",
+        "installedSha256": "8D866E43FF7895830E149A284D79AD726FE158F857D2B236BB51B8B776C7D9AC"
+      },
+      {
+        "file": "HealKit.toc",
+        "status": "modified",
+        "installedSha256": "7B9A76DDB25D5004D00482BB435592FA046878DE330322019E50540AC8D66406"
+      }
+    ]
+  },
+  "KeepOrSell": {
+    "version": "v0.26.0",
+    "releaseFileId": 9850093,
+    "projectId": 1725855,
+    "archiveSha256": "341A0437DD420AC509A8D9AE32B0581B651FC2EDF93B9BCDBF9FB55C856A9D89",
+    "upstreamFileCount": 42,
+    "changes": [
+      {
+        "file": "Integrations/Baganator.lua",
+        "status": "modified",
+        "installedSha256": "267AF0A677D0280937E03A918EA9B8B338E6320A5624BFD894E318CCEF3E88C1"
+      },
+      {
+        "file": "Integrations/DruidMinimal.lua",
+        "status": "added",
+        "installedSha256": "C6BDF4F41503CEE2E29BB92BA2584BF3A059B2F9AF6988FCB58745240C2B2D6D"
+      },
+      {
+        "file": "Integrations/Scrap.lua",
+        "status": "modified",
+        "installedSha256": "3D02F910C16FE9E5E94AA687270F6298D146A8DA410ADC4D4FC341FA533B38E9"
+      },
+      {
+        "file": "Integrations/Tooltip.lua",
+        "status": "modified",
+        "installedSha256": "A809C0FDE2A4E9B88CE9FB5509041B942CE7878B83E428B9C04164640D83777D"
+      },
+      {
+        "file": "KeepOrSell.toc",
+        "status": "modified",
+        "installedSha256": "1A801C55BBDE80215EB3A9D63DD42D96F3F68A92CED0AD4B6C5EC71365C6046C"
+      },
+      {
+        "file": "Rules/Classify.lua",
+        "status": "modified",
+        "installedSha256": "FD8376838B4A314E22A1F7E18FF00D9ADA19E7B02046AE357821FF200CF54F82"
+      },
+      {
+        "file": "Rules/Professions.lua",
+        "status": "modified",
+        "installedSha256": "F275E682361730E75F319843F2B829F8F0C0F26DA21875E38CEF5EE702F2C585"
+      }
+    ]
+  },
+  "LayerSwap": {
+    "version": "1.14.64",
+    "releaseFileId": 9892900,
+    "projectId": 1710286,
+    "archiveSha256": "627C0636ED768E8A5EC39A17BE56990659F917916DEC3E05B8CB39C068268552",
+    "upstreamFileCount": 18,
+    "changes": []
+  },
+  "Leatrix_Maps": {
+    "version": "1.60.38",
+    "releaseFileId": 9820757,
+    "projectId": 298842,
+    "archiveSha256": "5AB81351F7D521DFA0406C91569D8AD7C5C76D3F1D66AC9CEF74481B32489A22",
+    "upstreamFileCount": 15,
+    "changes": []
+  },
+  "Leatrix_Plus": {
+    "version": "1.60.38",
+    "releaseFileId": 9820759,
+    "projectId": 94855,
+    "archiveSha256": "E6162617AB6B9E170BBE9E07D2FFC09A1478A056847BED2E159BA809A638E47B",
+    "upstreamFileCount": 13,
+    "changes": []
+  },
+  "Leatrix_Sounds": {
+    "version": "1.60.38",
+    "releaseFileId": 9820763,
+    "projectId": 304659,
+    "archiveSha256": "02AF57FF6CEABEB52D94634CA96139BFA403B8627AC39ADB88ECABBBCE098CC2",
+    "upstreamFileCount": 10,
+    "changes": []
+  },
+  "LFGForever": {
+    "version": "2.10.0",
+    "releaseFileId": 9874904,
+    "projectId": 1707849,
+    "archiveSha256": "6123CFCBE970AEB11BB481E1F7848F52F54A4AEA0897CDDAAEA786BD2847A2AB",
+    "upstreamFileCount": 31,
+    "changes": []
+  },
+  "Lueur": {
+    "version": "2.0.0",
+    "releaseFileId": 9661950,
+    "projectId": 1732324,
+    "archiveSha256": "558AAB2563AF6E5286E1C49D6F790C8F176E78FF1258072CDB0F14BF765FC60C",
+    "upstreamFileCount": 41,
+    "changes": []
+  },
+  "MoveAny": {
+    "version": "1.14.33",
+    "releaseFileId": 9871097,
+    "projectId": 646134,
+    "archiveSha256": "006BD541148D98D0085D54A5F8C0305C51F2F14B7384666C79E6B5C3307B8B72",
+    "upstreamFileCount": 103,
+    "changes": []
+  },
+  "ProfessionCooldownTrackerForever": {
+    "version": "1.31",
+    "releaseFileId": 9820494,
+    "projectId": 1728486,
+    "archiveSha256": "9244F1655F862D18A8D2D298DD6A40133FEF2262CC8524F21043098ACB53DD66",
+    "upstreamFileCount": 5,
+    "changes": []
+  },
+  "Questie": {
+    "version": "12.16.0",
+    "releaseFileId": 9866011,
+    "projectId": 334372,
+    "archiveSha256": "C317D10D81C55299FFAEE6094EE5041C2C2CA25D026EF1720A92711AE71A68FE",
+    "upstreamFileCount": 504,
+    "changes": []
+  },
+  "QuestieTrace": {
+    "version": "1.15.0",
+    "releaseFileId": 9866011,
+    "projectId": 334372,
+    "archiveSha256": "C317D10D81C55299FFAEE6094EE5041C2C2CA25D026EF1720A92711AE71A68FE",
+    "upstreamFileCount": 53,
+    "changes": []
+  },
+  "QuestieDB": {
+    "version": "1.1.7",
+    "releaseFileId": 9865870,
+    "projectId": 1696795,
+    "archiveSha256": "516AE36419D5AC7C9876B8775233BABD11A7039E984B711D3AFACADDAD04E171",
+    "upstreamFileCount": 65,
+    "changes": []
+  },
+  "Scrap_Merchant": {
+    "version": "12.1.11",
+    "releaseFileId": 9811118,
+    "projectId": 5422,
+    "archiveSha256": "EB47DC14CF291B68C03043ED683F8A24128A39B882AF10F6364A8592701C3836",
+    "upstreamFileCount": 1,
+    "changes": []
+  },
+  "Scrap": {
+    "version": "12.1.11",
+    "releaseFileId": 9811118,
+    "projectId": 5422,
+    "archiveSha256": "EB47DC14CF291B68C03043ED683F8A24128A39B882AF10F6364A8592701C3836",
+    "upstreamFileCount": 99,
+    "changes": []
+  },
+  "Scrap_Config": {
+    "version": "12.1.11",
+    "releaseFileId": 9811118,
+    "projectId": 5422,
+    "archiveSha256": "EB47DC14CF291B68C03043ED683F8A24128A39B882AF10F6364A8592701C3836",
+    "upstreamFileCount": 1,
+    "changes": []
+  },
+  "SpellActivationOverlay": {
+    "version": "3.1.1",
+    "releaseFileId": 9861457,
+    "projectId": 649417,
+    "archiveSha256": "F6875AA62DE9C0DB6ADDE5B4E5FF2FEA12FD3221ADA9125FF130FA7ED82A6E3D",
+    "upstreamFileCount": 70,
+    "changes": []
+  },
+  "StatsTrimmer": {
+    "version": "0.7.1",
+    "releaseFileId": 9673752,
+    "projectId": 1737397,
+    "archiveSha256": "A8F839733DFE6B07FB92A797D6D3C53C1A1873C4B0FFCF3F7212C45100F88462",
+    "upstreamFileCount": 17,
+    "changes": [
+      {
+        "file": "Config.lua",
+        "status": "modified",
+        "installedSha256": "30D41DFC5565A89880E77A27A73A4CBC7481B002032CC52A8811F0CB6185ECE1"
+      },
+      {
+        "file": "OptionsWindow.lua",
+        "status": "modified",
+        "installedSha256": "329376624009AB27AE72787618D07DCF457BF3602711F26A90859669CA0FD3A0"
+      },
+      {
+        "file": "Rules.lua",
+        "status": "modified",
+        "installedSha256": "4026CAB4DEE279C32D9387F75E636EC185070D19A90E750DA01649ED2CB040B2"
+      },
+      {
+        "file": "StatsTrimmer.toc",
+        "status": "modified",
+        "installedSha256": "3BD6A4493F7E52D4338FCAFE55C30FC6D1E8D23DAB3198CBDC7F97DE6B4B5D22"
+      },
+      {
+        "file": "Tooltip.lua",
+        "status": "modified",
+        "installedSha256": "F0259C8302E0CFD1ACC1897CA33A14A97A9B49C6DB165594D7379869D9E22708"
+      }
+    ]
+  },
+  "Syndicator": {
+    "version": "293",
+    "releaseFileId": 9738018,
+    "projectId": 988370,
+    "archiveSha256": "BFAD34EF0DF788A4703572520126C38B021C1C6CB2EE52DF8B73DF65C204AC08",
+    "upstreamFileCount": 41,
+    "changes": []
+  },
+  "TradeSkillMaster": {
+    "version": "v4.15.10",
+    "releaseFileId": 9915250,
+    "projectId": 26886,
+    "archiveSha256": "535EB593DAFFA875678883115A724CAD460C86EA5270310945626FCE7C691A9A",
+    "upstreamFileCount": 756,
+    "changes": []
+  },
+  "TwitchEmotes": {
+    "version": "v2",
+    "releaseFileId": 9402592,
+    "projectId": 102911,
+    "archiveSha256": "871DE47C102F2E5D9B962B34B6DDFF03CD9FACE5D6C2FD22FD1D80E30BE79625",
+    "upstreamFileCount": 3631,
+    "changes": []
+  },
+  "WaylaidCost": {
+    "version": "1.0.5",
+    "releaseFileId": 9789224,
+    "projectId": 1709766,
+    "archiveSha256": "BD9E47F4E06845F5FF0E26EFD7A35A556F53BB53D99115F118D35A924F7233FE",
+    "upstreamFileCount": 30,
+    "changes": []
+  },
+  "WorldPVP": {
+    "version": "F7",
+    "releaseFileId": 9690997,
+    "projectId": 1377217,
+    "archiveSha256": "0FF7A807508B9F7B99A675EE58F36673C549750A634D1CCB14B9A0746A9C030C",
+    "upstreamFileCount": 202,
+    "changes": []
+  },
+  "ElvUI_Libraries": {
+    "version": "v16.02",
+    "releaseFileId": null,
+    "projectId": null,
+    "archiveSha256": "DF1D8102990EEB0546E2B9C638DDDADF4787CACD3508B6CD77795D4F7ABB8094",
+    "upstreamFileCount": 168,
+    "changes": []
+  },
+  "ElvUI": {
+    "version": "v16.02",
+    "releaseFileId": null,
+    "projectId": null,
+    "archiveSha256": "DF1D8102990EEB0546E2B9C638DDDADF4787CACD3508B6CD77795D4F7ABB8094",
+    "upstreamFileCount": 592,
+    "changes": []
+  },
+  "ElvUI_Options": {
+    "version": "v16.02",
+    "releaseFileId": null,
+    "projectId": null,
+    "archiveSha256": "DF1D8102990EEB0546E2B9C638DDDADF4787CACD3508B6CD77795D4F7ABB8094",
+    "upstreamFileCount": 33,
+    "changes": []
+  }
+}

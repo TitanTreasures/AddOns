@@ -1,0 +1,71 @@
+## Interface: 16001
+## Title: FishMate
+## Notes: Помощник рыболова для WoW Forever: заброс одной клавишей, что тут ловится с шансами, метки на карте, куда идти качаться, повар, коллекция и достижения, обмен с другими FishMate, турнир, лагерь.
+## Notes-enUS: Fishing helper for WoW Forever: one-key casting, what bites here with drop chances, map markers, where to level, cooking, collection and achievements, sharing with other FishMate users.
+## Notes-deDE: Angelhelfer für WoW Forever: Auswerfen per Taste, was hier beißt mit Chancen, Kartenmarkierungen, wo leveln, Kochen, Sammlung und Erfolge, Austausch mit anderen FishMate-Nutzern.
+## Notes-frFR: Aide à la pêche pour WoW Forever : lancer en une touche, ce qui mord ici avec les chances, repères sur la carte, où monter, cuisine, collection et hauts faits, partage entre utilisateurs de FishMate.
+## Notes-esES: Ayudante de pesca para WoW Forever: lanzar con una tecla, qué pica aquí con probabilidades, marcas en el mapa, dónde subir, cocina, colección y logros, compartir con otros usuarios de FishMate.
+## Notes-esMX: Ayudante de pesca para WoW Forever: lanzar con una tecla, qué pica aquí con probabilidades, marcas en el mapa, dónde subir, cocina, colección y logros, compartir con otros usuarios de FishMate.
+## Notes-itIT: Aiuto per la pesca in WoW Forever: lancio con un tasto, cosa abbocca qui con le probabilità, segnaposto sulla mappa, dove salire, cucina, collezione e imprese, condivisione tra utenti di FishMate.
+## Notes-ptBR: Ajudante de pesca para WoW Forever: arremesso com uma tecla, o que morde aqui com as chances, marcadores no mapa, onde upar, culinária, coleção e conquistas, compartilhamento entre usuários do FishMate.
+## Notes-koKR: WoW Forever 낚시 도우미: 키 하나로 던지기, 여기서 뭐가 잡히나와 확률, 지도 표시, 숙련도 올릴 곳, 요리, 도감과 업적, 다른 FishMate 사용자와 공유.
+## Notes-zhCN: WoW Forever 钓鱼助手：一键甩竿、这里钓什么及几率、地图标记、去哪儿练、烹饪、图鉴和成就、与其他 FishMate 用户共享。
+## Notes-zhTW: WoW Forever 釣魚助手：一鍵甩竿、這裡釣什麼及機率、地圖標記、去哪兒練、烹飪、圖鑑和成就、與其他 FishMate 用戶共享。
+## Author: AndreiBerkut
+## Version: 1.12.7
+## IconTexture: Interface\Icons\Trade_Fishing
+## AddonCompartmentFunc: FishMate_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: FishMate_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: FishMate_OnAddonCompartmentLeave
+## OptionalDeps: Auctionator, TomTom
+## SavedVariables: FishMateDB
+## SavedVariablesPerCharacter: FishMateCharDB
+
+Locales\Locale.lua
+Locales\Keys.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\itIT.lua
+Locales\ptBR.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Core.lua
+KeyCapture.lua
+Data.lua
+Locales\PoolNames.lua
+RecipeData.lua
+FishDB.lua
+Mode.lua
+Guard.lua
+Gear.lua
+Lure.lua
+Stats.lua
+Recipes.lua
+Meter.lua
+Share.lua
+Prices.lua
+Derby.lua
+Camp.lua
+Advice.lua
+Items.lua
+WhatHere.lua
+Collection.lua
+Extras.lua
+Guide.lua
+Net.lua
+Pools.lua
+Tooltip.lua
+Alarm.lua
+Zen.lua
+Gamepad.lua
+PadNav.lua
+GameMenu.lua
+Toast.lua
+Achievements.lua
+Minimap.lua
+MapNotes.lua
+UI.lua
+Settings.lua

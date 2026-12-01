@@ -1,0 +1,1031 @@
+--- upstream/ForeverReminder/Consumables.lua
++++ project/ForeverReminder/Consumables.lua
+@@ -0,0 +1,303 @@
++-- Bag stock for the Balance/Restoration budget kit. Prices come from the player's
++-- Auctionator scans, never from a different realm or a hard-coded price list.
++-- Local project addition; GPL-3.0-or-later, like ForeverReminder (see LICENSE).
++local ADDON, ns = ...
++local L = ns.L
++local Stock = {}
++ns.Consumables = Stock
++
++Stock.groups = {
++    { key = "speed", label = L["Swiftness Potions"], target = 20, stack = true, items = {
++        { id = 2459, name = "Swiftness Potion", level = 5 },
++    } },
++    { key = "mana", label = L["Mana potions"], target = 20, value = true, items = {
++        { id = 13443, name = "Superior Mana Potion", level = 41, amount = 1200 },
++        { id = 13444, name = "Major Mana Potion", level = 49, amount = 1800 },
++    } },
++    { key = "healing", label = L["Healing potions"], target = 10, value = true, items = {
++        { id = 3928, name = "Superior Healing Potion", level = 35, amount = 800 },
++        { id = 13446, name = "Major Healing Potion", level = 45, amount = 1400 },
++    } },
++    { key = "food", label = L["XP / caster food"], target = 20, items = {
++        { id = 250075, name = "Prehistoric Pulled Raptor", level = 45 },
++        { id = 249870, name = "Sage's Tea", level = 45 },
++    } },
++    { key = "water", label = L["Drinking water"], target = 40, value = true, items = {
++        { id = 8766, name = "Morning Glory Dew", level = 45, amount = 2934, vendor = true },
++        { id = 18300, name = "Hyjal Nectar", level = 55, amount = 4200, vendor = true },
++        { id = 8079, name = "Conjured Crystal Water", level = 55, ownedOnly = true },
++    } },
++    { key = "flask", label = L["Budget flask"], target = 2, items = {
++        { id = 13511, name = "Flask of Distilled Wisdom", level = 50 },
++        { id = 13510, name = "Flask of the Titans", level = 50 },
++        { id = 274276, name = "Flask of Natural Swiftness", level = 55 },
++    } },
++    { key = "oil", label = L["Weapon oil"], target = 1, items = {
++        { id = 20747, name = "Lesser Mana Oil", level = 40 },
++        { id = 20748, name = "Brilliant Mana Oil", level = 45 },
++        { id = 20749, name = "Brilliant Wizard Oil", level = 45 },
++    } },
++}
++
++-- Major auction-house entrances; visits to other houses are learned per character.
++local AUCTIONS = {
++    [1453] = { { 0.612, 0.706 } }, -- Stormwind
++    [1455] = { { 0.255, 0.752 } }, -- Ironforge
++    [1457] = { { 0.558, 0.538 } }, -- Darnassus
++    [1446] = { { 0.523, 0.289 } }, -- Gadgetzan
++    [1434] = { { 0.265, 0.764 } }, -- Booty Bay
++    [1452] = { { 0.613, 0.369 } }, -- Everlook
++}
++local settings, character, changed
++local auctionOpen, moving, pending, registeredPrices = false, false, false, false
++local requested, lastNeeds = {}, {}
++
++function Stock.Init(db, charDB, refresh)
++    db.stock = type(db.stock) == "table" and db.stock or {}
++    settings, character, changed = db.stock, charDB, refresh
++    if settings.enabled == nil then settings.enabled = select(2, UnitClass("player")) == "DRUID" end
++    if settings.warnPercent == nil then settings.warnPercent = 25 end
++    settings.groups = type(settings.groups) == "table" and settings.groups or {}
++    character.auctionLocations = character.auctionLocations or {}
++end
++
++local function ItemInfo(item)
++    local name, _, _, _, level, _, _, stack = C_Item.GetItemInfo(item.id)
++    if not name and not requested[item.id] and C_Item.RequestLoadItemDataByID then
++        requested[item.id] = true
++        C_Item.RequestLoadItemDataByID(item.id)
++    end
++    return name or item.name, level or item.level, stack
++end
++
++function Stock.Limits(group)
++    local entry = settings and settings.groups[group.key] or {}
++    entry = entry or {}
++    local target = tonumber(entry.target)
++    if not target then
++        target = group.target
++        if group.stack then target = select(3, ItemInfo(group.items[1])) or target end
++    end
++    target = math.max(1, math.min(999, math.floor(target)))
++    local low = math.max(1, math.floor(target * (settings and settings.warnPercent or 25) / 100))
++    return target, low
++end
++
++function Stock.GroupEnabled(group)
++    local enabled = true
++    local entry = settings and settings.groups[group.key]
++    if entry then enabled = entry.enabled ~= false end
++    return enabled
++end
++
++function Stock.SetGroup(group, key, value)
++    settings.groups[group.key] = settings.groups[group.key] or {}
++    settings.groups[group.key][key] = value
++    changed()
++end
++
++-- Pure: keep the current reserve quiet outside shopping range; never nag at full stock.
++function Stock.ShouldWarn(count, target, low, nearAuction)
++    local warn = count < target and (count <= low or nearAuction)
++    return warn
++end
++
++-- Pure: compare like-for-like flasks by unit price; potion tiers by restoration per copper.
++-- Unknown prices cannot beat a known price, and never count as a free item.
++function Stock.Pick(candidates, byValue)
++    local best, score = nil, math.huge
++    for _, item in ipairs(candidates) do
++        if not item.ownedOnly and item.price and item.price > 0 then
++            local cost = item.price / (byValue and (item.amount or 1) or 1)
++            if cost < score then best, score = item, cost end
++        end
++    end
++    if not best then
++        for _, item in ipairs(candidates) do
++            if not item.ownedOnly then best = item; break end
++        end
++    end
++    return best
++end
++
++local function Price(id)
++    local price = nil
++    local api = Auctionator and Auctionator.API and Auctionator.API.v1
++    if api and api.GetAuctionPriceByItemID and api.GetAuctionAgeByItemID then
++        local ok, amount = pcall(api.GetAuctionPriceByItemID, ADDON, id)
++        local ageOK, age = pcall(api.GetAuctionAgeByItemID, ADDON, id)
++        if ok and ageOK and type(amount) == "number" and amount > 0 and type(age) == "number" and age <= 7 then
++            price = amount
++        end
++    end
++    return price
++end
++
++local function PlayerPosition()
++    local map = C_Map.GetBestMapForUnit("player")
++    local position = map and C_Map.GetPlayerMapPosition(map, "player")
++    return map, position
++end
++
++local function NearPoint(map, position, point)
++    local near = false
++    if C_Map.GetWorldPosFromMapPos and CreateVector2D then
++        local continent, world = C_Map.GetWorldPosFromMapPos(map, position)
++        local otherContinent, other = C_Map.GetWorldPosFromMapPos(map, CreateVector2D(point[1], point[2]))
++        if world and other and continent == otherContinent then
++            local x, y = world:GetXY()
++            local ox, oy = other:GetXY()
++            near = (x - ox) ^ 2 + (y - oy) ^ 2 <= 80 ^ 2
++        end
++    end
++    return near
++end
++
++function Stock.NearAuction()
++    local near = auctionOpen
++    if not near and character then
++        local map, position = PlayerPosition()
++        if position then
++            for _, point in ipairs(AUCTIONS[map] or {}) do
++                if NearPoint(map, position, point) then near = true; break end
++            end
++            if not near then
++                for _, point in ipairs(character.auctionLocations[map] or {}) do
++                    if NearPoint(map, position, point) then near = true; break end
++                end
++            end
++        end
++    end
++    return near
++end
++
++function Stock.Needs(level, nearAuction, foodCounts)
++    local needs = {}
++    if not settings or not settings.enabled then return needs end
++    for _, group in ipairs(Stock.groups) do
++        if Stock.GroupEnabled(group) then
++            local candidates, counts, count = {}, {}, 0
++            for _, item in ipairs(group.items) do
++                local name, required = ItemInfo(item)
++                if level >= required then
++                    local owned = C_Item.GetItemCount(item.id, false, false) or 0
++                    counts[item.id], count = owned, count + owned
++                    candidates[#candidates + 1] = {
++                        id = item.id,
++                        name = name,
++                        price = not item.vendor and Price(item.id) or nil,
++                        amount = item.amount,
++                        vendor = item.vendor,
++                        ownedOnly = item.ownedOnly,
++                    }
++                end
++            end
++            -- The existing XP-food detector also recognizes nutritious food already in the bags.
++            if group.key == "food" then
++                for id, owned in pairs(foodCounts or {}) do
++                    local required = select(5, C_Item.GetItemInfo(id))
++                    if required and level >= required then count = count + math.max(0, owned - (counts[id] or 0)) end
++                end
++            end
++            local target, low = Stock.Limits(group)
++            local pick = Stock.Pick(candidates, group.value)
++            if pick and Stock.ShouldWarn(count, target, low, nearAuction) then
++                needs[#needs + 1] = {
++                    key = group.key,
++                    label = group.label,
++                    count = count,
++                    target = target,
++                    buy = target - count,
++                    item = pick,
++                }
++            end
++        end
++    end
++    lastNeeds = needs
++    return needs
++end
++
++function Stock.Fill(entry, needs, nearAuction)
++    local first = needs[1]
++    entry.kind, entry.key, entry.snooze = "stock", "consumable_stock", "consumable_stock"
++    entry.icon = C_Item.GetItemIconByID(first.item.id) or 134400
++    entry.r, entry.g, entry.b = 1, 0.7, 0.25
++    entry.text = string.format(L["Supplies: %s %d/%d"], first.label, first.count, first.target)
++        .. (#needs > 1 and string.format(L[" (+%d more)"], #needs - 1) or "")
++    local lines = { nearAuction and L["Auction house nearby: top up to your targets."] or L["Running low: restock these supplies."] }
++    for _, need in ipairs(needs) do
++        local item = need.item
++        local price = item.vendor and L["vendor / mage"] or (item.price and GetMoneyString(item.price) or L["price unknown; scan the AH"])
++        lines[#lines + 1] = string.format("%s: %d/%d; +%d %s (%s)", need.label, need.count, need.target, need.buy, item.name, price)
++    end
++    lines[#lines + 1] = L["Prices: your last scan, up to 7 days old; verify before buying."]
++    lines[#lines + 1] = L["Flasks: cheapest seen among mana, health and Natural Swiftness; haste is zone-specific."]
++    lines[#lines + 1] = L["Left-click at the auction house: search this shopping list."]
++    entry.hint = table.concat(lines, "\n")
++end
++
++function Stock.Search()
++    local api = Auctionator and Auctionator.API and Auctionator.API.v1
++    if auctionOpen and api and api.MultiSearch then
++        local terms = {}
++        for _, need in ipairs(lastNeeds) do
++            if not need.item.vendor then terms[#terms + 1] = need.item.name end
++        end
++        if #terms > 0 then api.MultiSearch(ADDON, terms) end
++    end
++end
++
++local function RegisterPrices()
++    local api = Auctionator and Auctionator.API and Auctionator.API.v1
++    if not registeredPrices and api and api.RegisterForDBUpdate then
++        api.RegisterForDBUpdate(ADDON, function() if changed then changed() end end)
++        registeredPrices = true
++    end
++end
++
++-- Check proximity only while moving on a map with a known auction house.
++local function MovementCheck()
++    pending = false
++    if not moving or not settings or not settings.enabled then return end
++    local map = C_Map.GetBestMapForUnit("player")
++    if AUCTIONS[map] or character.auctionLocations[map] then
++        changed()
++        pending = true
++        C_Timer.After(2, MovementCheck)
++    end
++end
++
++local events = CreateFrame("Frame")
++events:SetScript("OnEvent", function(_, event, id)
++    if not changed then return end
++    if event == "AUCTION_HOUSE_SHOW" then
++        auctionOpen = true
++        local map, position = PlayerPosition()
++        if map and position then
++            local x, y = position:GetXY()
++            local locations = character.auctionLocations[map] or {}
++            local known = false
++            for _, point in ipairs(locations) do
++                if NearPoint(map, position, point) then known = true; break end
++            end
++            if not known and #locations < 20 then locations[#locations + 1] = { x, y } end
++            character.auctionLocations[map] = locations
++        end
++    elseif event == "AUCTION_HOUSE_CLOSED" then
++        auctionOpen = false
++    elseif event == "PLAYER_STARTED_MOVING" then
++        moving = true
++        if not pending then MovementCheck() end
++    elseif event == "PLAYER_STOPPED_MOVING" then
++        moving = false
++    elseif event == "ZONE_CHANGED_NEW_AREA" and moving and not pending then
++        MovementCheck()
++    elseif event == "GET_ITEM_INFO_RECEIVED" and not requested[id] then
++        return
++    end
++    RegisterPrices()
++    changed()
++end)
++for _, event in ipairs({ "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "PLAYER_STARTED_MOVING", "PLAYER_STOPPED_MOVING", "ZONE_CHANGED_NEW_AREA", "GET_ITEM_INFO_RECEIVED", "ADDON_LOADED", "PLAYER_ENTERING_WORLD" }) do
++    events:RegisterEvent(event)
++end
+--- upstream/ForeverReminder/Core.lua
++++ project/ForeverReminder/Core.lua
+@@ -294,6 +294,7 @@
+     local h = charDB.instSnooze
+     if type(h) ~= "table" or type(h.keys) ~= "table" then charDB.instSnooze = { keys = {} } end
+     charDB.bgSnooze = nil                               -- Vorgänger, galt nur im Schlachtfeld
++    if ns.Consumables then ns.Consumables.Init(db, charDB, RequestUpdate) end
+ end
+ 
+ local function InitRules()
+@@ -1898,6 +1899,8 @@
+         FixGear(e)
+     elseif e.kind == "track" then
+         Track.Enable(e.trackSpell)
++    elseif e.kind == "stock" and ns.Consumables then
++        ns.Consumables.Search()
+     end
+ end
+ 
+@@ -2128,6 +2131,14 @@
+         end
+         n = Stone.Add(s, now, n)
+         n = Reag.Add(s, now, n)
++        if ns.Consumables and not s.taxi and not s.bg and not Snoozed("consumable_stock", now) then
++            local nearAuction = ns.Consumables.NearAuction()
++            local needs = ns.Consumables.Needs(s.level, nearAuction, xpFoodCount)
++            if #needs > 0 then
++                n = n + 1
++                ns.Consumables.Fill(NewEntry(n), needs, nearAuction)
++            end
++        end
+         local track = (not Snoozed("track", now)) and Track.Pick(s)
+         if track then
+             n = n + 1
+@@ -2518,6 +2529,7 @@
+     RefreshProfessions = ScanProfessions,
+     reagentEntries = Reag.entries,
+     RefreshReagents = Reag.Refresh,
++    stock = ns.Consumables,
+     OwnSettings = function() return charDB.ownSettings and true or false end,
+     OwnSettingsActive = function() return db ~= ForeverReminderDB end,      -- so geladen (bis zum Neuladen)
+     SetOwnSettings = SetOwnSettings,
+--- upstream/ForeverReminder/ForeverReminder.toc
++++ project/ForeverReminder/ForeverReminder.toc
+@@ -4,7 +4,8 @@
+ ## Notes: Reminds you about Carrot on a Stick, Argent Dawn Commission, Onyxia Scale Cloak, swim cloak, weapon stones, XP food, sleeping bag, camp tent, class buffs, gathering tracking and tools.
+ ## Notes-deDE: Erinnert an Karotte am Stiel, Anstecknadel der Argentumdämmerung, Onyxiaschuppenumhang, Schwimm-Umhang, Waffensteine, XP-Food, Schlafsack, Lagerzelt, Klassen-Buffs, Sammel-Verfolgung und Werkzeug.
+ ## Author: citizen-17
+-## Version: 2.6.1
++## Version: 2.6.1-local.1
++## X-Upstream-Version: 2.6.1
+ ## X-License: GPL-3.0-or-later
+ ## SavedVariables: ForeverReminderDB
+ ## SavedVariablesPerCharacter: ForeverReminderCharDB
+@@ -12,5 +13,6 @@
+ Locale.lua
+ Rules.lua
+ ClassBuffs.lua
++Consumables.lua
+ Core.lua
+ Options.lua
+--- upstream/ForeverReminder/LOCAL-CHANGES.md
++++ project/ForeverReminder/LOCAL-CHANGES.md
+@@ -0,0 +1,27 @@
++# Project consumable reminders
++
++Local fork **2.6.1-local.1**, based on original ForeverReminder 2.6.1. The collection [changelog](../CHANGELOG.md) and [original-release patch](../docs/upstream-changes.patch) record the source changes. The upstream copyright/license remain in force.
++
++The Consumables tab under `/fr` tracks a shared budget reserve for Balance questing and Restoration dungeon healing. It is enabled by default for Druids, optional for other classes. All counts are **carried bags only**; bank/mail do not count. Items requiring a higher level are excluded. Mixed usable potion tiers count together. A single Supplies row lists all current shortages in its tooltip.
++
++| Group | Restock target | Default budget choices |
++| --- | --- | --- |
++| Swiftness Potions | One full stack from live item data | Swiftness Potion |
++| Mana potions | 20 | Superior/Major; cheapest recent price per average mana restored |
++| Healing potions | 10 | Superior/Major; cheapest recent price per average health restored |
++| XP/caster food | 20 | Prehistoric Pulled Raptor or Sage's Tea; usable XP food already carried also counts |
++| Water | 40 | Vendor Morning Glory Dew/Hyjal Nectar, or carried Conjured Crystal Water |
++| Budget flask | 2 | Cheapest recent quote among Distilled Wisdom, Titans and Natural Swiftness |
++| Weapon oil | 1 | Cheapest recent quote among Lesser Mana Oil, Brilliant Mana Oil and Brilliant Wizard Oil |
++
++Away from an AH, the row appears only at or below **25% of target** (minimum one), while below target. Near an AH it offers top-ups whenever below target. At or above target it stays quiet. Targets, groups and the low threshold are adjustable. The existing combat/death suppression applies; taxi/battleground stock reminders are suppressed. Right-click snoozes the stock row like other reminders. There are no new sound/chat reminders, automatic buys or automatic item uses.
++
++Opening an AH learns its map position for this character. Major Alliance and neutral houses have initial locations; proximity uses world-map distance within 80 yards where the map APIs provide it. While moving on a known map it checks every two seconds. An open AH always counts as nearby. Other houses become recognized after a visit.
++
++Budget decisions use **your Auctionator scan**, up to seven days old. They cannot guarantee the current cheapest listing. Unknown prices are shown as unknown and cannot beat a known quote; without usable quotes, a catalog fallback is shown rather than a false bargain. Left-click at an open AH starts an Auctionator shopping search; review current prices before buying. Vendor water is excluded from that search.
++
++Flask of Distilled Wisdom is the mana choice; Titans is a generic health fallback. Natural Swiftness has a stamina benefit, but its haste applies only in its named Hyjal zones. These are useful low-cost alternatives, not a claim that every flask is equivalent or globally best for healing. No live market price or purchase is invented. Food/oil choices favor a useful shared budget kit rather than forcing raid consumables while leveling.
++
++Research: [Method Restoration consumables](https://www.method.gg/wow-forever/class-guides/restoration-druid/enchants-and-consumables), [Restoration budget discussion](https://mobalytics.gg/wow-forever/classes/restoration-druid-guide-doublezug), and Forever item tooltips for [Distilled Wisdom](https://www.wowhead.com/forever/item=13511/flask-of-distilled-wisdom), [Natural Swiftness](https://www.wowhead.com/forever/item=274276/flask-of-natural-swiftness), [Pulled Raptor](https://www.wowhead.com/forever/item=250075/prehistoric-pulled-raptor), and [Sage's Tea](https://www.wowhead.com/forever/item=249870/sages-tea). Actual item level/stack/name data is preferred from the running game.
++
++**Restart WoW fully** for the new TOC-listed module. Seven Lua files parse and 55 simulated behavior checks pass; in-game rendering and the final reminder flow still need live confirmation.
+--- upstream/ForeverReminder/Options.lua
++++ project/ForeverReminder/Options.lua
+@@ -154,7 +154,7 @@
+     box:SetScript("OnLeave", HideTooltip)
+     local unit = host:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+     unit:SetPoint("RIGHT", box, "LEFT", -8, 0)
+-    unit:SetText(T["unter"])
++    unit:SetText(n.unit or T["unter"])
+     box.get, box.tip, box.baseText, box.unit = n.get, n.tip, text, unit
+     cb.number = box
+     numbers[#numbers + 1] = box
+@@ -530,12 +530,42 @@
+     return y
+ end
+ 
++local function BuildStock(x, y)
++    local core, db = ns.core, ns.core.GetDB()
++    local stock = core.stock
++    y = AddHeader(x, y, T["Consumables"])
++    if not stock or not db.stock then return AddHint(x, y, T["Restart WoW to load the consumable module."]) end
++    local enabled = function() return db.stock.enabled end
++    y = AddCheck(x, y, T["Track my Balance / Restoration supplies"], nil,
++        enabled, function(v) db.stock.enabled = v; core.Changed() end)
++    y = AddHint(x, y, T["Only warns at low stock, or near an auction house when below target. Bags only; bank and mail do not count."])
++    y = AddHint(x, y, T["Right-hand numbers are restock targets. Swiftness defaults to one full stack. Hover the reminder for the shopping list."])
++    y = AddSlider(x, y, T["Low-stock threshold"], nil, 5, 75, 5,
++        function(v) return format("%d %%", v) end,
++        function() return db.stock.warnPercent end, function(v) db.stock.warnPercent = floor(v + 0.5); core.Changed() end)
++    for _, group in ipairs(stock.groups) do
++        local entry = group
++        y = AddCheck(x, y, entry.label, nil,
++            function() return stock.GroupEnabled(entry) end,
++            function(v) stock.SetGroup(entry, "enabled", v) end,
++            { parentGet = enabled, number = {
++                get = function() return stock.Limits(entry) end,
++                set = function(v) stock.SetGroup(entry, "target", max(1, min(999, floor(v)))) end,
++                tip = T["How many to carry after restocking."],
++                unit = T["target"],
++            } })
++    end
++    y = AddHint(x, y - 8, T["Budget picks use your Auctionator prices (up to 7 days old). No price means unpriced, never free. Water can be bought from vendors or conjured by a mage."])
++    return y
++end
++
+ local PAGES = {
+     { key = "main",  title = T["Allgemein"],  build = BuildMain },
+     { key = "xp",    title = T["Erfahrung"],  build = BuildXP },
+     { key = "class", title = T["Klasse"],     build = BuildClass },
+     { key = "gear",  title = T["Ausrüstung"], build = BuildGear },
+     { key = "prof",  title = T["Berufe"],     build = BuildProf },
++    { key = "stock", title = T["Consumables"], build = BuildStock },
+ }
+ 
+ -------------------------------------------------------------------------------
+--- upstream/HealKit/BuffHelper.lua
++++ project/HealKit/BuffHelper.lua
+@@ -836,6 +836,20 @@
+   return HK:Spell(g.name), info
+ end
+ 
++-- Optional per-character preference: Gift even for a single recipient, including strangers.
++-- Keep the usual single-target fallback when Gift is unknown, unusable or too high level.
++local function preferredGift(buff, unit)
++  local name, info, rank
++  if HK.cdb.preferGiftOfTheWild and buff.name == "Mark of the Wild" then
++    name, info = groupSpell(buff)
++    if name then
++      rank = HK:RankFor(info.spellID, unit)
++      if rank == false then name, info, rank = nil, nil, nil end
++    end
++  end
++  return name, info, rank
++end
++
+ local function itemCount(id)
+   if not id then return 0 end
+   local fn = C_Item and C_Item.GetItemCount or GetItemCount
+@@ -1070,13 +1084,14 @@
+       -- enough people missing it anywhere in the party or raid: one group cast for all of them (it
+       -- reaches every raid group), aimed at you when you need it too
+       local gName, gInfo = groupSpell(buff)
+-      if gName and #need > 0 and #need >= HK.db.groupBuffMin then
++      local gift, _, giftRank = preferredGift(buff, need[1])
++      if gName and #need > 0 and (#need >= HK.db.groupBuffMin or gift) then
+         local aim = need[1]
+         for _, u in ipairs(need) do
+           if isYou(u) then aim = u break end
+         end
+         count = count + 1
+-        offer(gName, aim, gInfo.iconID, true)
++        offer(gName, aim, gInfo.iconID, true, nil, #need == 1 and giftRank or nil)
+         for _, u in ipairs(need) do covered[u] = true end
+       end
+       for _, u in ipairs(need) do
+@@ -1121,9 +1136,13 @@
+     if not buff.self and not buff.weapon and not buff.one and HK:Watching(buff) then spell, info = HK:BuffSpell(buff) end
+     local rank = spell and HK:RankFor(info.spellID, "target")
+     if spell and rank ~= false and inSpellRange(spell, "target") and wants(buff, "target") and not hasAnyBuff("target", buff) then
++      local gift, giftInfo, giftRank = preferredGift(buff, "target")
++      if gift and inSpellRange(gift, "target") then
++        spell, info, rank = gift, giftInfo, giftRank
++      end
+       count = count + 1
+       addMissing("target", info.iconID, info.spellID)
+-      offer(spell, "target", info.iconID, nil, nil, rank)
++      offer(spell, "target", info.iconID, gift and spell == gift or nil, nil, rank)
+     end
+   end
+ end
+--- upstream/HealKit/HealKit.toc
++++ project/HealKit/HealKit.toc
+@@ -2,7 +2,8 @@
+ ## Title: HealKit: Healing Frames
+ ## Notes: Healing frames for WoW Forever. Put your heals on your mouse buttons. /healkit to set up.
+ ## Author: Ozwald
+-## Version: 1.17.3
++## Version: 1.17.3-local.1
++## X-Upstream-Version: 1.17.3
+ ## X-Curse-Project-ID: 1740280
+ ## IconTexture: Interface\AddOns\HealKit\Media\Logo
+ ## AddonCompartmentFunc: HealKit_OnAddonCompartmentClick
+--- upstream/KeepOrSell/Integrations/Baganator.lua
++++ project/KeepOrSell/Integrations/Baganator.lua
+@@ -44,7 +44,7 @@
+       local location = guid and C_Item.GetItemLocation and C_Item.GetItemLocation(guid)
+       return ns.ItemSets(ItemIDFromGUID(guid), link, location)
+     end, function()
+-      return {ns.L.SET_QUEST, ns.L.SET_OPEN, ns.L.SET_PROFESSION, ns.L.SET_AH, ns.L.SET_DISENCHANT, ns.L.SET_ALT, ns.L.SET_UNSTACKED}
++      return {ns.L.SET_QUEST, ns.L.SET_OPEN, ns.L.SET_PROFESSION, ns.L.SET_AH, ns.L.SET_DISENCHANT, ns.L.SET_ALT, ns.L.SET_UNSTACKED, "Vendor review"}
+     end)
+   end
+ end
+@@ -52,7 +52,7 @@
+ -- Option per group: the player may hide a group, its items then stay in Baganator's own categories
+ local GROUP_OPTION = {
+   quest = "groupQuest", open = "groupOpen", profession = "groupProfession", ah = "groupAH",
+-  disenchant = "groupDisenchant", alt = "groupAlt", unstacked = "groupUnstacked",
++  disenchant = "groupDisenchant", alt = "groupAlt", unstacked = "groupUnstacked", review = "groupReview",
+ }
+ 
+ -- Whether the group of this kind shows in Baganator; a missing value means on. Pure.
+@@ -63,6 +63,7 @@
+ end
+ 
+ local INFO = {
++  review = {name = "Vendor review", iconTexture = "Interface\\Icons\\INV_Misc_Coin_01"},
+   quest = {name = ns.L.SET_QUEST, iconTexture = ICON},
+   open = {name = ns.L.SET_OPEN, iconTexture = "Interface\\Icons\\INV_Box_01"},
+   profession = {name = ns.L.SET_PROFESSION, iconTexture = "Interface\\Icons\\INV_Misc_Note_01"},
+--- upstream/KeepOrSell/Integrations/DruidMinimal.lua
++++ project/KeepOrSell/Integrations/DruidMinimal.lua
+@@ -0,0 +1,11 @@
++-- Local configuration bridge. No actions are performed by this API.
++local _, ns = ...
++DruidMinimalInventoryAPI = {
++  Classify = function(id, link, location, fresh)
++    if fresh then ns.ClearCache() end
++    return ns.Classify(id, link, location)
++  end,
++  Prices = ns.GetPrices,
++  Invalidate = ns.ClearCache,
++  ProfessionCacheReady = ns.ProfessionCacheReady,
++}
+--- upstream/KeepOrSell/Integrations/Scrap.lua
++++ project/KeepOrSell/Integrations/Scrap.lua
+@@ -32,9 +32,18 @@
+   Scrap.IsJunk = function(self, id, ...)
+     local junk = original(self, id, ...)
+     -- explicitly marked as junk or not junk in Scrap by the player
+-    if not id or (self.junk and self.junk[id] ~= nil) then return junk end
++    if not id then return junk end
++    if KeepOrSellDB.protectAllProfessionRecipes and ns.IsKeepVerdict(Verdict(id, ...)) then return false end
++    if self.junk and self.junk[id] ~= nil then return junk end
++    if KeepOrSellDB.reviewNonGrey then
++      local quality = select(3, C_Item.GetItemInfo(id))
++      if quality ~= 0 then return false end -- unmarked non-grey stacks require review
++    end
+     -- Scrap's automatic doesn't know what quests or professions need
+-    if junk then return not ns.IsKeepVerdict(Verdict(id, ...)) end
++    if junk then
++      local verdict = Verdict(id, ...)
++      return verdict.kind ~= "review" and not ns.IsKeepVerdict(verdict)
++    end
+     if ns.ShouldScrap(id, ...) then return true end
+     return junk
+   end
+--- upstream/KeepOrSell/Integrations/Tooltip.lua
++++ project/KeepOrSell/Integrations/Tooltip.lua
+@@ -179,7 +179,13 @@
+   local kind, reason = verdict.kind, verdict.reason
+   local filterText = FilterText(verdict, db)
+   local text
+-  if kind == "quest" and reason == "questie" then
++  if kind == "review" then
++    text = "Vendor review - sell only after reviewing the stack in /druidbags review"
++  elseif kind == "profession" and reason == "unscanned" then
++    text = "Protected until you open your crafting profession windows"
++  elseif kind == "profession" and db.protectAllProfessionRecipes and reason ~= "recipe" then
++    text = "Protected material for your professions"
++  elseif kind == "quest" and reason == "questie" then
+     local q = verdict.quest
+     -- a repeatable quest's own level says nothing about when it is worth doing
+     text = q.repeatable and L.TIP_QUESTIE_REPEATABLE:format(q.name)
+--- upstream/KeepOrSell/KeepOrSell.toc
++++ project/KeepOrSell/KeepOrSell.toc
+@@ -3,11 +3,13 @@
+ ## Notes: Sorts your bags into keep, auction house and junk for Scrap: quest items, profession reagents, items worth more on the AH. Shows your bag value and destroys the cheapest junk on a click. For Baganator, Auctionator, Scrap and Questie.
+ ## Notes-deDE: Sortiert die Taschen in Behalten, Auktionshaus und Schrott für Scrap: Questitems, Berufsmaterial, Items mit AH-Wert. Zeigt den Taschenwert und zerstört per Klick den billigsten Schrott. Für Baganator, Auctionator, Scrap und Questie.
+ ## Author: Conoar
+-## Version: v0.26.0
++## Version: v0.26.0-local.1
++## X-Upstream-Version: v0.26.0
+ ## IconTexture: Interface\AddOns\KeepOrSell\Icon
+ ## SavedVariables: KeepOrSellDB
+ ## OptionalDeps: Baganator, Auctionator, Scrap, QuestieDB, TradeSkillMaster, ForeverLedger
+ ## X-License: GPL-3.0-or-later
++## X-DruidMinimal-Protection: 2
+ ## X-Curse-Project-ID: 1725855
+ 
+ Locales\Locales.lua
+@@ -47,3 +49,4 @@
+ UI\FilterWindow.lua
+ UI\Options.lua
+ Core\Core.lua
++Integrations\DruidMinimal.lua
+--- upstream/KeepOrSell/Rules/Classify.lua
++++ project/KeepOrSell/Rules/Classify.lua
+@@ -456,7 +456,22 @@
+     .. "|" .. tostring(C_Item and C_Item.GetItemCount and C_Item.GetItemCount(itemLink or itemID) or 1)
+   if cache[key] then return cache[key] end
+   local facts = ns.ItemFacts(itemID, itemLink, location)
++  if KeepOrSellDB.protectAllProfessionRecipes and ns.IsGatheringMaterial(itemID) then facts.reagent = true end
+   local verdict = ns.Decide(facts, KeepOrSellDB)
++  -- Never sell trade goods before this character's profession recipe caches are ready.
++  if KeepOrSellDB.protectUnscannedProfessions and facts.classID == TRADEGOODS and (verdict.kind == "junk" or verdict.needsPrice)
++      and not ns.ProfessionCacheReady() then
++    verdict.kind, verdict.reason, verdict.needsPrice = "profession", "unscanned", nil
++  end
++  -- Non-grey vendor decisions are suggestions, never automatic sales. Missing or
++  -- stale quotes may suggest reviewing ordinary materials, not discarding them.
++  if KeepOrSellDB.reviewNonGrey and facts.quality ~= 0 and verdict.kind == "junk" then
++    verdict.kind = "review"
++  elseif KeepOrSellDB.reviewUnknownMaterials and (facts.classID == TRADEGOODS or facts.classID == 15)
++      and facts.quality == 1 and (not verdict.kind or verdict.needsPrice)
++      and (verdict.priceReason == "noprice" or verdict.priceReason == "stale") and not ns.IsKeepVerdict(verdict) then
++    verdict.kind = "review"
++  end
+   -- item name not loaded yet: ask again next time
+   if facts.quest ~= nil then cache[key] = verdict end
+   return verdict
+--- upstream/KeepOrSell/Rules/Professions.lua
++++ project/KeepOrSell/Rules/Professions.lua
+@@ -20,21 +20,25 @@
+ -- later; their difficulty may be unknown, which counts as not grey). The third table holds what learned
+ -- recipes make, grey or not: {[recipeID] = {output = itemID, reagents = {itemID, ...}}}, so a reagent that
+ -- first has to be turned into another one (dust into particles) is found too. Pure, gets the API as argument.
+-function ns.CollectRecipes(api, recipeIDs)
++function ns.CollectRecipes(api, recipeIDs, includeTrivial)
+   local recipes, upcoming, crafts = {}, {}, {}
++  local ready = recipeIDs and #recipeIDs > 0 or false
+   for _, recipeID in ipairs(recipeIDs or {}) do
+     local info = api.GetRecipeInfo(recipeID)
+-    if info and info.learned and info.relativeDifficulty ~= nil then
+-      recipes[recipeID] = info.relativeDifficulty ~= TRIVIAL and Reagents(api, recipeID)
++    if info and info.learned and (includeTrivial or info.relativeDifficulty ~= nil) then
++      recipes[recipeID] = (includeTrivial or info.relativeDifficulty ~= TRIVIAL) and Reagents(api, recipeID)
+       local schematic = api.GetRecipeSchematic(recipeID, false)
++      if not schematic then ready = false end
+       if schematic and schematic.outputItemID then
+         crafts[recipeID] = {output = schematic.outputItemID, reagents = Reagents(api, recipeID)}
+       end
+     elseif info and info.learned == false then
+-      upcoming[recipeID] = info.relativeDifficulty ~= TRIVIAL and Reagents(api, recipeID)
+-    end
+-  end
+-  return recipes, upcoming, crafts
++      upcoming[recipeID] = (includeTrivial or info.relativeDifficulty ~= TRIVIAL) and Reagents(api, recipeID)
++    elseif not info then
++      ready = false
++    end
++  end
++  return recipes, upcoming, crafts, ready
+ end
+ 
+ -- {[itemID] = true} of the reagents in reagentLists ({[recipeID] = {itemID, ...} | false}), plus everything a
+@@ -98,11 +102,22 @@
+   local professionName = profession and profession.professionName
+   -- only real professions count as opened (and can be lost later), not windows like poisons
+   local current = CurrentProfessions()
+-  if professionName and (not current or current[professionName]) then CharacterTable("opened")[professionName] = true end
+ 
+   local stored, storedUpcoming, storedCrafts = CharacterRecipes(), CharacterTable("upcoming"), CharacterTable("crafts")
+   local owners = CharacterTable("recipeProfession")
+-  local recipes, upcoming, crafts = ns.CollectRecipes(api, getIDs())
++  -- Local policy: protect all of the player's profession materials, including grey recipes.
++  local recipes, upcoming, crafts, ready = ns.CollectRecipes(api, getIDs(), KeepOrSellDB.protectAllProfessionRecipes)
++  if KeepOrSellDB.protectAllProfessionRecipes and not ready then
++    if professionName and CharacterTable("opened")[professionName] then
++      CharacterTable("opened")[professionName] = nil
++      changed = true
++    end
++    return changed -- retain the previous cache while recipe data is loading
++  end
++  if professionName and (not current or current[professionName]) then
++    if not CharacterTable("opened")[professionName] then changed = true end
++    CharacterTable("opened")[professionName] = true
++  end
+   local function Store(target, recipeID, reagents)
+     local old = target[recipeID]
+     if (old == nil) ~= (reagents == nil) or (old == false) ~= (reagents == false) then changed = true end
+@@ -177,7 +192,7 @@
+   return upcomingIndex[itemID] == true
+ end
+ 
+-local NO_RECIPES = {[356] = true, [794] = true} -- fishing, archaeology
++local NO_RECIPES = {[182] = true, [393] = true, [356] = true, [794] = true} -- gathering without recipes, fishing, archaeology
+ 
+ -- Names of the player's professions whose window was never opened; empty if the client can't tell
+ function ns.UnopenedProfessions()
+@@ -192,6 +207,23 @@
+   return missing
+ end
+ 
++-- Local auto-sell readiness guard, including clients that expose the legacy skill list.
++function ns.ProfessionCacheReady()
++  if GetProfessions and GetProfessionInfo then return #ns.UnopenedProfessions() == 0 end
++  if not (GetNumSkillLines and GetSkillLineInfo) then return false end
++  local opened, names = CharacterTable("opened"), {}
++  for _, spellID in ipairs({2259, 2018, 2108, 3908, 4036, 7411, 2550, 3273, 2575, 25229, 45357}) do
++    local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
++    if name then names[name] = true end
++  end
++  if not next(names) then return false end
++  for i = 1, GetNumSkillLines() do
++    local name, header = GetSkillLineInfo(i)
++    if not header and names[name] and not opened[name] then return false end
++  end
++  return true
++end
++
+ -- Enum.ItemRecipeSubclass -> profession skill line
+ local RECIPE_SKILL_LINES = {
+   [1] = 165, [2] = 197, [3] = 202, [4] = 164, [5] = 185, [6] = 171,
+@@ -203,6 +235,25 @@
+   if not (GetProfessions and GetProfessionInfo) then return nil end
+   for _, profIndex in pairs({GetProfessions()}) do
+     if select(7, GetProfessionInfo(profIndex)) == skillLine then return true end
++  end
++  return false
++end
++
++-- Gathering materials belong to the player's profession too, even without recipes.
++function ns.IsGatheringMaterial(itemID)
++  local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
++  if classID ~= 7 then return false end
++  local mapping = { [9] = {182, 2366}, [6] = {393, 8613}, [7] = {186, 2575} }
++  local profession = mapping[subclassID]
++  if not profession then return false end
++  local known = HasProfession(profession[1])
++  if known ~= nil then return known end
++  local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(profession[2])
++  if name and GetNumSkillLines and GetSkillLineInfo then
++    for i = 1, GetNumSkillLines() do
++      local skill, header = GetSkillLineInfo(i)
++      if not header and skill == name then return true end
++    end
+   end
+   return false
+ end
+--- upstream/StatsTrimmer/Config.lua
++++ project/StatsTrimmer/Config.lua
+@@ -70,7 +70,7 @@
+ 		key = "combat",
+ 		labelGlobal = "COMBAT",
+ 		label = "Combat",
+-		compactLabel = "Compact equip lines",
++		compactLabel = "Compact and color item stat lines",
+ 		spellPowerSplit = true,
+ 	},
+ 	{
+@@ -104,6 +104,7 @@
+ -- name for spell schools, so that section is its "Damage" plus " extra". The alchemy tab has the primary stats'
+ -- section, then the combat tab's. The misc tab has one section, which its name titles.
+ ns.COLOR_GROUPS = {
++	{ key = "attributes", tab = "combat", labelGlobal = "STAT_CATEGORY_ATTRIBUTES", label = "Attributes" },
+ 	{ key = "attack", tab = "combat", labelGlobal = "STAT_CATEGORY_ATTACK", label = "Attack" },
+ 	{ key = "defense", tab = "combat", labelGlobal = "STAT_CATEGORY_DEFENSE", label = "Defense" },
+ 	{ key = "spell", tab = "combat", labelGlobal = "SPELLS", label = "Spells" },
+@@ -141,6 +142,36 @@
+ -- consumables'.
+ ns.COLOR_KINDS = {
+ 	{
++		key = "itemStamina",
++		group = "attributes",
++		stat = "ITEM_MOD_STAMINA_SHORT",
++		sample = { 9 },
++	},
++	{
++		key = "itemIntellect",
++		group = "attributes",
++		stat = "ITEM_MOD_INTELLECT_SHORT",
++		sample = { 17 },
++	},
++	{
++		key = "itemStrength",
++		group = "attributes",
++		stat = "ITEM_MOD_STRENGTH_SHORT",
++		sample = { 12 },
++	},
++	{
++		key = "itemAgility",
++		group = "attributes",
++		stat = "ITEM_MOD_AGILITY_SHORT",
++		sample = { 8 },
++	},
++	{
++		key = "itemSpirit",
++		group = "attributes",
++		stat = "ITEM_MOD_SPIRIT_SHORT",
++		sample = { 10 },
++	},
++	{
+ 		key = "attackPower",
+ 		group = "attack",
+ 		stat = "ITEM_MOD_ATTACK_POWER_SHORT",
+@@ -194,6 +225,12 @@
+ 		sample = { 3 },
+ 	},
+ 	{
++		key = "itemArmor",
++		group = "defense",
++		stat = "ARMOR",
++		sample = { 120 },
++	},
++	{
+ 		key = "dodgeRating",
+ 		group = "defense",
+ 		stat = "ITEM_MOD_DODGE_RATING_SHORT",
+@@ -332,7 +369,7 @@
+ 		sample = { 5, percent = true, stat = "KILL_EXPERIENCE" },
+ 	},
+ 	{
+-		-- Primary stats and armor only come from Well Fed buffs: on items they are white lines
++		-- These colors are for Well Fed buffs; item attributes have separate kinds
+ 		key = "stamina",
+ 		group = "food",
+ 		stat = "ITEM_MOD_STAMINA_SHORT",
+@@ -561,7 +598,7 @@
+ 	return ns.CompactLine(kind.key, value, name, stat and { stat }, kind.sample.percent, kind.sample.details)
+ end
+ 
+--- Same green as the game's own equip lines, so nothing changes until the user picks a color
++-- Same green as the game's own equip lines, kept for kinds outside the combat palette
+ local EQUIP_GREEN = { r = 0, g = 1, b = 0 }
+ 
+ ns.DEFAULTS = {
+@@ -570,7 +607,47 @@
+ 	language = "CLIENT",
+ 	-- Show spell power as spell damage and spell healing lines instead of its own line
+ 	splitSpellPower = false,
+-	colors = {},
++	-- RGB channels are 0-255 values divided by 255, with hex colors alongside for customization
++	colors = {
++		-- Item attributes
++		itemStamina = { r = 255 / 255, g = 170 / 255, b = 102 / 255 }, -- #FFAA66
++		itemIntellect = { r = 102 / 255, g = 170 / 255, b = 255 / 255 }, -- #66AAFF
++		itemStrength = { r = 255 / 255, g = 119 / 255, b = 119 / 255 }, -- #FF7777
++		itemAgility = { r = 153 / 255, g = 221 / 255, b = 102 / 255 }, -- #99DD66
++		itemSpirit = { r = 204 / 255, g = 153 / 255, b = 255 / 255 }, -- #CC99FF
++		-- Attack
++		attackPower = { r = 255 / 255, g = 85 / 255, b = 85 / 255 }, -- #FF5555
++		attackPowerVs = { r = 255 / 255, g = 153 / 255, b = 68 / 255 }, -- #FF9944
++		rangedAttackPower = { r = 255 / 255, g = 204 / 255, b = 102 / 255 }, -- #FFCC66
++		feralAttackPower = { r = 255 / 255, g = 119 / 255, b = 170 / 255 }, -- #FF77AA
++		hitRating = { r = 255 / 255, g = 215 / 255, b = 0 / 255 }, -- #FFD700
++		critRating = { r = 255 / 255, g = 136 / 255, b = 0 / 255 }, -- #FF8800
++		weaponSkill = { r = 212 / 255, g = 180 / 255, b = 131 / 255 }, -- #D4B483
++		-- Defense
++		defense = { r = 85 / 255, g = 153 / 255, b = 255 / 255 }, -- #5599FF
++		itemArmor = { r = 153 / 255, g = 204 / 255, b = 221 / 255 }, -- #99CCDD
++		dodgeRating = { r = 85 / 255, g = 238 / 255, b = 170 / 255 }, -- #55EEAA
++		parryRating = { r = 102 / 255, g = 221 / 255, b = 255 / 255 }, -- #66DDFF
++		blockRating = { r = 153 / 255, g = 153 / 255, b = 255 / 255 }, -- #9999FF
++		blockValue = { r = 187 / 255, g = 153 / 255, b = 255 / 255 }, -- #BB99FF
++		hp5 = { r = 255 / 255, g = 102 / 255, b = 153 / 255 }, -- #FF6699
++		-- Spells
++		spellPower = { r = 221 / 255, g = 102 / 255, b = 255 / 255 }, -- #DD66FF
++		spellDamage = { r = 187 / 255, g = 85 / 255, b = 238 / 255 }, -- #BB55EE
++		spellHealing = { r = 102 / 255, g = 255 / 255, b = 102 / 255 }, -- #66FF66
++		spellDamageVs = { r = 230 / 255, g = 214 / 255, b = 255 / 255 }, -- #E6D6FF
++		spellHitRating = { r = 255 / 255, g = 255 / 255, b = 136 / 255 }, -- #FFFF88
++		spellCritRating = { r = 255 / 255, g = 170 / 255, b = 238 / 255 }, -- #FFAAEE
++		spellPenetration = { r = 255 / 255, g = 68 / 255, b = 204 / 255 }, -- #FF44CC
++		mp5 = { r = 68 / 255, g = 136 / 255, b = 255 / 255 }, -- #4488FF
++		-- Spell schools
++		arcaneDamage = { r = 204 / 255, g = 136 / 255, b = 255 / 255 }, -- #CC88FF
++		fireDamage = { r = 255 / 255, g = 68 / 255, b = 34 / 255 }, -- #FF4422
++		frostDamage = { r = 136 / 255, g = 238 / 255, b = 255 / 255 }, -- #88EEFF
++		holyDamage = { r = 255 / 255, g = 244 / 255, b = 187 / 255 }, -- #FFF4BB
++		natureDamage = { r = 136 / 255, g = 204 / 255, b = 34 / 255 }, -- #88CC22
++		shadowDamage = { r = 153 / 255, g = 119 / 255, b = 221 / 255 }, -- #9977DD
++	},
+ 	-- Color sections collapsed in the settings window: COLOR_GROUPS key -> true
+ 	collapsedSections = {},
+ 	-- Tabs whose lines keep their original text in the tooltips: SETTINGS_TABS key -> true
+@@ -578,7 +655,7 @@
+ 	minimap = { angle = 200 },
+ }
+ for _, kind in ipairs(ns.COLOR_KINDS) do
+-	ns.DEFAULTS.colors[kind.key] = EQUIP_GREEN
++	ns.DEFAULTS.colors[kind.key] = ns.DEFAULTS.colors[kind.key] or EQUIP_GREEN
+ end
+ 
+ local function IsColor(value)
+--- upstream/StatsTrimmer/OptionsWindow.lua
++++ project/StatsTrimmer/OptionsWindow.lua
+@@ -166,7 +166,6 @@
+ 	end
+ 	previewTooltip:AddLine("Sample Item", 0.12, 1, 0)
+ 	previewTooltip:AddLine(Text("ITEM_BIND_ON_EQUIP", "Binds when equipped", language), 1, 1, 1)
+-	previewTooltip:AddLine(ns.FormatLine(5, false, Text("ITEM_MOD_STAMINA_SHORT", "Stamina", language)), 1, 1, 1)
+ 	foodTooltip:AddLine("Sample Food", 1, 1, 1)
+ 	alchemyTooltip:AddLine("Sample Potion", 1, 1, 1)
+ 	miscTooltip:AddLine("Sample Consumable", 1, 1, 1)
+@@ -287,6 +286,7 @@
+ 	color.r, color.g, color.b = r, g, b
+ 	swatches[kindKey]:SetColorRGB(r, g, b)
+ 	RefreshPreview(true)
++	ns.RefreshItemTooltips()
+ end
+ 
+ -- swatchFunc runs on every change in the picker, which is what makes the preview live
+--- upstream/StatsTrimmer/Rules.lua
++++ project/StatsTrimmer/Rules.lua
+@@ -20,6 +20,35 @@
+ local Line = ns.CompactLine
+ local StatLine = ns.StatLine
+ local ENGLISH_NAMES = ns.ENGLISH_NAMES
++
++-- Item attributes that have their own colors, separate from consumables' colors
++local ITEM_ATTRIBUTES = {
++	{ key = "ITEM_MOD_STAMINA_SHORT", kind = "itemStamina" },
++	{ key = "ITEM_MOD_INTELLECT_SHORT", kind = "itemIntellect" },
++	{ key = "ITEM_MOD_STRENGTH_SHORT", kind = "itemStrength" },
++	{ key = "ITEM_MOD_AGILITY_SHORT", kind = "itemAgility" },
++	{ key = "ITEM_MOD_SPIRIT_SHORT", kind = "itemSpirit" },
++}
++
++-- Only a plain attribute bonus ("+9 Stamina") or armor line whose name and value match this item.
++-- Armor uses the client's localized template ("120 Armor"), without the attributes' leading plus.
++function ns.GetItemAttributeKind(text, stats, context)
++	local kind = nil
++	local foldedText = context.FoldCase(text)
++	for _, attribute in ipairs(ITEM_ATTRIBUTES) do
++		local value, name = stats[attribute.key], context.GetStatName(attribute.key)
++		if value and name and foldedText == context.FoldCase(FormatLine(value, false, name)) then
++			kind = attribute.kind
++			break
++		end
++	end
++
++	local armor = stats.RESISTANCE0_NAME
++	if not kind and armor and context.armorFormat and foldedText == context.FoldCase(context.armorFormat:format(armor)) then
++		kind = "itemArmor"
++	end
++	return kind
++end
+ 
+ -- Creature types a stat can be restricted to: stat key suffix -> creature type ID and output label.
+ -- All of these ITEM_MOD_<STAT>_VS_<TYPE>_SHORT keys exist in the client; BEAST and ELEMENTAL have been
+--- upstream/StatsTrimmer/StatsTrimmer.toc
++++ project/StatsTrimmer/StatsTrimmer.toc
+@@ -2,7 +2,8 @@
+ ## Title: Stats Trimmer
+ ## Notes: Rewrites verbose stat lines in item tooltips into compact ones.
+ ## Author: Albert-RC
+-## Version: 0.7.1
++## Version: 0.7.1-local.1
++## X-Upstream-Version: 0.7.1
+ ## X-License: MIT
+ ## IconTexture: Interface\Icons\inv_magicalfishpet
+ ## SavedVariables: StatsTrimmerDB
+--- upstream/StatsTrimmer/Tooltip.lua
++++ project/StatsTrimmer/Tooltip.lua
+@@ -1,4 +1,4 @@
+--- Game-facing glue: reads the item behind a tooltip line and swaps equip lines, and the Use lines of food, of
++-- Game-facing glue: colors item attributes and swaps equip lines, and the Use lines of food, of
+ -- potions, elixirs and flasks, and of scrolls and other consumables, for compact ones, in the chosen language
+ -- (Localization.lua)
+ local _, ns = ...
+@@ -153,6 +153,34 @@
+ 	return true
+ end
+ 
++-- Colors the item's primary attributes and armor, keeping the client's original wording
++local function ReplaceAttributeLine(tooltip, lineData)
++	local text = lineData.leftText
++	if not CanReplace(tooltip, text, "", "combat") then
++		return false
++	end
++	local link = GetProcessingItem(tooltip)
++	local stats = link and C_Item.GetItemStats(link)
++	if not stats then
++		return false
++	end
++	local kind = ns.GetItemAttributeKind(text, stats, {
++		GetStatName = ns.GetClientStatName,
++		FoldCase = ns.FoldCase,
++		armorFormat = ns.GetClientText("ARMOR_TEMPLATE"),
++	})
++	local color = ns.db and ns.db.colors[kind]
++	if not color then
++		return false
++	end
++	tooltip:AddLine(text, color.r, color.g, color.b, lineData.wrapText)
++	return true
++end
++
++local function ReplaceItemLine(tooltip, lineData)
++	return ReplaceEquipLine(tooltip, lineData) or ReplaceAttributeLine(tooltip, lineData)
++end
++
+ -- Each settings tab of consumables: its data (spell ID -> entry) and the rules for its Use lines, in order
+ local USE_TABS = {
+ 	{ key = "food", data = "FOODS", replacement = "GetFoodReplacement" },
+@@ -198,7 +226,7 @@
+ 
+ -- In Forever, equip lines arrive with type None, not ItemSpellTriggerOnEquip. Use lines do arrive as
+ -- ItemSpellTriggerOnUse, with their spell's ID.
+-TooltipDataProcessor.AddLinePreCall(Enum.TooltipDataLineType.None, ReplaceEquipLine)
++TooltipDataProcessor.AddLinePreCall(Enum.TooltipDataLineType.None, ReplaceItemLine)
+ TooltipDataProcessor.AddLinePreCall(Enum.TooltipDataLineType.ItemSpellTriggerOnUse, ReplaceUseLine)
+ 
+ -- How many lines each tooltip had right after its data was processed, other addons' tooltip post-calls
