@@ -4302,7 +4302,7 @@ Layer.FLIGHT_SWAP = "On a flight path - swap when you land."
 -- 1.14.42 (Adam, 21 Nov 2026: the limits of the last weeks were made and tried on WoW Forever alone - "saa andre wow
 -- versioner ikke rammes af forever restriktioner"): on Forever only. Classic Era and TBC Anniversary ask on a flight
 -- path as they did before 1.14.34; so are the hour's limit (Who.capLeft), the game's refusal (hostOnOurLayer), the
--- rule against a request in a fight (Who.fightLeft) and the event box (Layer.private).
+-- event box (Layer.private). Local patch: combat/death do not block requests.
 function Layer.flying()
   if not FOREVER or type(UnitOnTaxi) ~= "function" then return false end
   local ok, taxi = pcall(UnitOnTaxi, "player")
@@ -4903,44 +4903,9 @@ function Who.moved(line)
   refresh()
 end
 
--- 1.14.42: no request goes out in a fight or within Who.COMBAT_REST s of its end, by any way - the button, the mini
--- bar, the key, /ls swap, a layer in the list, Ask your guild. Every fight: the game does not let an addon see who it
--- fights (the combat log is restricted on Forever). The fights are followed by Host.combatWatch, as for the host's
--- pause. Not a setting. A request already out when the fight starts runs on, but nobody new is asked (Who.fightStart).
--- On WoW Forever only: Classic Era and TBC Anniversary ask in a fight as they always did.
-Who.COMBAT_REST = 6   -- Adam, 21 Nov 2026: 6 s (8 on 20 Nov)
-Who.FIGHT_LINE = "No swap in combat - ask again after the fight."
--- true in a fight, the seconds of rest left after it, nil when a request may go out
-function Who.fightLeft(now)
-  if not FOREVER then return nil end
-  Host.combatWatch()
-  if Host.fighting then return true end
-  if not Host.foughtAt then return nil end
-  local left = Who.COMBAT_REST - ((now or GetTime()) - Host.foughtAt)
-  return left > 0 and left or nil
-end
--- Adam, 21 Nov 2026 (through Kundeservice: "Ja til spoegelse"): no request either while the player is dead or a
--- ghost - a swap is no way around players waiting at the corpse. WoW Forever only, as the rule for a fight.
-Who.DEAD_LINE = "No swap while you are dead - ask again once you are alive."
-function Who.dead()
-  if not FOREVER or type(UnitIsDeadOrGhost) ~= "function" then return false end
-  local ok, v = pcall(UnitIsDeadOrGhost, "player")
-  return ok and not isSecret(v) and v == true
-end
-
--- 1.14.59: a host's invite for our ask that comes while the player fights or is dead or a ghost is declined, and so
--- is one whose window is still open when the fight starts or the player dies. The ask was calm; the swap would not be.
--- WoW Forever only, as the rules it follows.
-Who.FIGHT_DECLINE = "Invite declined - you are in combat. Ask again after the fight."
-Who.DEAD_DECLINE = "Invite declined - no swap while you are dead."
+-- Local patch: requests and their invites remain available while dead, a ghost or in combat.
+-- Host.combatWatch still drives the separate, optional pause on hosting; the game's limits remain in force.
 Who.LIVE_INVITE_FOR = 60   -- how long the game keeps an invite's window open
--- "dead", "in combat" or nil
-function Who.unfit()
-  if not FOREVER then return nil end
-  if Who.dead() then return "dead" end
-  if Who.fightLeft(GetTime()) then return "in combat" end   -- the fight, or the rest after it (as for an ask)
-  return nil
-end
 -- decline the invite on offer and close its window - also once more in the next frame, where the game's own handler
 -- may show it after ours ran (1.14.53), unless another invite has come in meanwhile (that one is the player's to see)
 function Who.closeInvite()
@@ -4955,19 +4920,6 @@ function Who.closeInvite()
     end)
   end
 end
--- the fight starts or the player dies with a host's invite for our ask still on offer (Who.liveInvite)
-function Who.fightInvite(why)
-  local live = Who.liveInvite
-  Who.liveInvite = nil
-  if not FOREVER or not live or GetTime() - live.at > Who.LIVE_INVITE_FOR or type(DeclineGroup) ~= "function" then return end
-  if IsInGroup and IsInGroup() then return end
-  if Host.popupUp() == false then return end   -- answered or gone already
-  Who.closeInvite()
-  if swap and not swap.joinedAt then swap.inviter, swap.inviterSeen, swap.unfitDeclined = nil, true, true end   -- the ask waits on; the panel says why
-  log("fightInvite", live.name, why, "declined, the window was open")
-  setNotice(why == "dead" and Who.DEAD_DECLINE or Who.FIGHT_DECLINE, 15, why == "dead" and "Dead" or "In combat")
-end
-
 -- 1.14.64: the border into a zone LayerSwap holds is crossed with a host's invite for our ask still on offer
 Who.ZONE_DECLINE = "Invite declined - this zone's swaps are used up."
 function Who.zoneInvite()
@@ -4981,25 +4933,6 @@ function Who.zoneInvite()
   if swap and not swap.joinedAt then swap.inviter, swap.inviterSeen = nil, true end
   log("zoneInvite", live.name, Who.capZone(), "declined, the window was open")
   setNotice(Who.ZONE_DECLINE, 15)
-end
-
--- a fight starts (or the player dies): the search is dropped, the line waiting in the chat box too, and the burst
--- asks nobody more
-function Who.fightStart(why, line)
-  if not FOREVER then return end
-  why, line = why or "in combat", line or Who.FIGHT_LINE
-  local last = swap and swap.who
-  if last and last.later then last.later = nil; log("who", "own guild dropped", why) end
-  if Send.pending then Send.drop(why, line); return end
-  local p = Who.stop()
-  if not p then return end
-  if p.out then
-    log("who", "burst stopped", why, #p.queue .. " left")
-  else
-    log("ask", "dropped", current, p.want, why .. " during the search")
-    setNotice(line, 15, why == "dead" and "Dead" or "In combat")
-  end
-  refresh()
 end
 
 -- A hidden whisper that is a request: the line a chat ask carries, "inv layer ..." (Who.send).
@@ -5708,24 +5641,9 @@ do
     refresh()
     return false
   end
-  -- 1.14.42: nor in a fight or within Who.COMBAT_REST s of its end (Who.fightLeft)
-  local function calm()
-    if Who.dead() then   -- Adam, 21 Nov 2026: nor while dead or a ghost (Who.dead)
-      log("ask", "not asked", current, nil, "dead")
-      setNotice(Who.DEAD_LINE, 10, "Dead")
-      refresh()
-      return false
-    end
-    local left = Who.fightLeft()
-    if not left then return true end
-    log("ask", "not asked", current, nil, left == true and "in combat" or string.format("%.0f s after combat", left))
-    setNotice(left == true and Who.FIGHT_LINE or ("Just out of combat - you can swap in " .. clock(math.ceil(left)) .. "."), 10, "In combat")
-    refresh()
-    return false
-  end
   -- 1.14.50: the ask's time, for the game's invite lines of its hosts (Host.asking)
-  requestSwap = function(...) if not grounded() or not calm() or not allowed() then return end local r = swapAsk(...); if swap or Send.pending or Who.pending then Host.askAt = GetTime() end Host.afterAsk(); return r end
-  requestGuild = function(...) if not grounded() or not calm() or not allowed() then return end local r = guildAsk(...); if swap or Send.pending or Who.pending then Host.askAt = GetTime() end Host.afterAsk(); return r end
+  requestSwap = function(...) if not grounded() or not allowed() then return end local r = swapAsk(...); if swap or Send.pending or Who.pending then Host.askAt = GetTime() end Host.afterAsk(); return r end
+  requestGuild = function(...) if not grounded() or not allowed() then return end local r = guildAsk(...); if swap or Send.pending or Who.pending then Host.askAt = GetTime() end Host.afterAsk(); return r end
 end
 
 -- The one status line under the buttons.
@@ -6327,12 +6245,6 @@ local function swapState(now, quiet)
     -- spamme den ... foeles lidt utrygt"): in a group that is no swap's a click asked nothing and only said so - the
     -- button now reads In a group and is off, as on a flight path. The swap's own group keeps Leave group (above).
     return "In a group", false, false
-  elseif Who.dead() then
-    return "Dead", false, false   -- Adam, 21 Nov 2026: no request while dead or a ghost (Who.dead)
-  elseif Who.fightLeft(now) then
-    -- 1.14.42: no request in a fight, nor in the seconds after it - counted down on the button
-    local left = Who.fightLeft(now)
-    return left == true and "In combat" or ("Swap in " .. clock(math.ceil(left))), false, false
   elseif Who.capLeft() > 0 then
     return "Wait " .. clock(Who.capLeft()), false, false   -- 1.14.38: the game's limit, to the second
   elseif Layer.flying() then
@@ -6382,28 +6294,19 @@ function Layer.eventNow(now)
   elseif text == Layer.FLIGHT then
     return { icon = "ev_info", col = "warn", head = "Why Swap layer is off",
       body = "You are on a flight path. The game moves nobody in the air - Swap layer works again when you land." }
-  elseif text == "Dead" then
-    return { icon = "ev_info", col = "warn", head = "Why Swap layer is off",
-      body = "LayerSwap asks for no swap while you are dead or a ghost - a swap is no way around players waiting at your corpse. Swap layer works again once you are alive." }
   elseif text == Layer.READING then
     -- 1.14.59 (a user on CurseForge, 25 Nov 2026: why read the layer first?): the number from a creature near you is
     -- what tells a host on your own layer apart, so none is asked for nothing
     return { icon = "ev_info", col = "warn", head = "Why Swap layer is off",
       body = "LayerSwap first reads your layer from a creature near you, so no host on your own layer is asked. It takes a few seconds - target or mouse over any NPC to speed it up." }
-  elseif Who.fightLeft(now) then
-    local left = Who.fightLeft(now)
-    return { icon = "ev_info", col = "warn", head = "Why Swap layer is off", tag = left ~= true and clock(math.ceil(left)) or nil,
-      body = "LayerSwap asks for no swap in combat, nor in the " .. Who.COMBAT_REST
-        .. " seconds after it - a swap is no way out of a fight. Swap layer works again after that." }
   end
   if e then return e end   -- a happening past its first minute, with nothing above to say
   if swap and not swap.joinedAt and not swap.inviter and not swap.want
      and now - swap.at > Who.ttl() and now - swap.at <= Who.ttl() + Layer.EVENT_FOR then
     -- 1.14.64 (a user on CurseForge, 29 Nov 2026: invites declined without saying why): when the hosts that invited
     -- were all ones the game marked as on our layer, the box says that, not "no host answered"
-    -- (not after a host's invite declined for a fight or a death: that host may have stood on another layer)
     local n = swap.sameDeclined or 0
-    if n > 0 and not swap.unfitDeclined then
+    if n > 0 then
       local run = Who.sameRun and Who.sameRun.n >= Who.SAME_RUN_SAY
       local todo = run and "Most players here seem to share your layer - try another zone."
         or (swap.where == "direct" and Who.more(swap.who)) and "Try another zone, or click Swap layer to ask other hosts here."
@@ -8013,14 +7916,8 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
     Layer.world(GetTime())
   elseif ev == "PLAYER_REGEN_DISABLED" or ev == "PLAYER_REGEN_ENABLED" then
     Host.combatWatch(ev)
-    if ev == "PLAYER_REGEN_DISABLED" then
-      Who.fightStart()               -- 1.14.42: nobody new is asked from here on
-      Who.fightInvite("in combat")   -- 1.14.59: nor is a host's invite still on offer taken
-    end
     refresh(); refreshMini()
   elseif ev == "PLAYER_DEAD" or ev == "PLAYER_ALIVE" or ev == "PLAYER_UNGHOST" then
-    -- Adam, 21 Nov 2026: dead or a ghost, nobody new is asked (Who.dead); back alive, the button opens again
-    if ev == "PLAYER_DEAD" then Who.fightStart("dead", Who.DEAD_LINE); Who.fightInvite("dead") end
     refresh(); refreshMini()
   elseif ev == "NAME_PLATE_UNIT_ADDED" then
     -- measured only (Adam's log of 18 Nov 2026, 11:33: a fresh start, two showings and 0 nameplates of any kind in
@@ -8176,17 +8073,9 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
         setNotice("This player is on your layer - decline and wait for another host.", 30)
       end
     end
-    -- 1.14.59: a host's invite for our ask, in a fight or dead or a ghost - declined (Who.unfit). Only a player our
-    -- ask reached (whispered, or answered it): any other invite stays the player's, as every invite did up to 1.14.50.
+    -- Only a player our ask reached (whispered, or answered it) belongs to this request.
     local forAsk = FOREVER and name ~= nil and swap ~= nil and not swap.joinedAt and now - swap.at <= SWAP_TTL
       and Who.reached(name)
-    local unfit = forAsk and not declined and Who.unfit()
-    if unfit and type(DeclineGroup) == "function" then
-      Who.closeInvite()
-      declined, swap.inviterSeen, swap.unfitDeclined = true, true, true   -- the status line shows why while the ask waits on, as for a same-shard host
-      log("fightInvite", name, unfit, "declined")
-      setNotice(unfit == "dead" and Who.DEAD_DECLINE or Who.FIGHT_DECLINE, 15, unfit == "dead" and "Dead" or "In combat")
-    end
     -- 1.14.64: nor is one taken in a zone LayerSwap holds - an ask made next door, and the border crossed while it
     -- ran. The game would refuse the join, and may move that host over instead (Who.capRefused)
     if forAsk and not declined and Who.capLeft() > 0 and type(DeclineGroup) == "function" then
@@ -8196,7 +8085,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
       setNotice(Who.ZONE_DECLINE, 15)
     end
     -- the invite on offer now, if it is our ask's: every new invite replaces the record of the one before (the game
-    -- offers one at a time), so a fight or a death later declines this one and never another player's
+    -- offers one at a time), so a later zone-limit check applies to this invite and never another player's
     if FOREVER then Who.liveInvite = (forAsk and not declined) and { name = name, at = now } or nil end
     if FOREVER and not declined then Host.keptInvite() end   -- 1.14.57: the sound of an invite that stays
     if declined then refresh()
@@ -8485,7 +8374,7 @@ f:SetScript("OnEvent", function(_, ev, a1, a2, a3, a4, _, a6, zoneChannelID, a8,
     LayerSwapDB.log = {}
     -- 1.14.41: the game's build and the file's state as well, so a log tells which it came from (Layer.DEV: until a release)
     local okB, _, gameBuild = pcall(function() return GetBuildInfo() end)
-    LayerSwapDB.session = { started = date("%Y-%m-%d %H:%M:%S"), version = "1.14.64", me = fullName("player"), toc = TOC, restricted = Send.restricted(),
+    LayerSwapDB.session = { started = date("%Y-%m-%d %H:%M:%S"), version = "1.14.64-local.1", me = fullName("player"), toc = TOC, restricted = Send.restricted(),
                             build = okB and gameBuild or nil, dev = Layer.DEV,
                             search = Who.can() }
     -- The layers seen survive a /reload and a relog; an hour without a sighting drops one.

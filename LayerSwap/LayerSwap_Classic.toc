@@ -1,7 +1,8 @@
 ## Interface: 11509, 20506
 ## Title: LayerSwap
 ## Notes: Shows the layer you are on, asks a host for a swap, and hosts swaps for others - Classic Era and TBC Anniversary. /ls
-## Version: 1.14.64
+## Version: 1.14.64-local.1
+## X-Upstream-Version: 1.14.64
 ## Author: Adam5288
 ## SavedVariables: LayerSwapDB
 ## IconTexture: Interface\AddOns\LayerSwap\Media\logo

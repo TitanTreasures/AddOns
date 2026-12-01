@@ -1,8 +1,8 @@
 # WoW Forever friends addon collection
 
-**Project version: 1.1.0** · WoW Forever 1.60.1 / interface 16001
+**Project version: 1.2.0** · WoW Forever 1.60.1 / interface 16001
 
-This repository combines upstream addons, four locally patched addons, and two custom addons. The project version describes the collection; each addon keeps its own version. Start with [patch notes](CHANGELOG.md), [what differs from the original addons](docs/ADDONS.md), and the [update audit](docs/UPDATE-AUDIT-2026-12-01.md).
+This repository combines upstream addons, five locally patched addons, and two custom addons. The project version describes the collection; each addon keeps its own version. Start with [patch notes](CHANGELOG.md), [what differs from the original addons](docs/ADDONS.md), and the [update audit](docs/UPDATE-AUDIT-2026-12-01.md).
 
 ## Installing and updating
 
@@ -13,7 +13,7 @@ This repository combines upstream addons, four locally patched addons, and two c
 
 **DruidMinimal is a personal preset, currently restricted to Cedric Twigory.** Copying it does not apply Cedric's UI to your character. The other addons can be used independently. Adapting the preset requires reviewing the character guards, mount/NPC macros, English spell names, bindings and font paths described in its [guide](DruidMinimal/README.md). Never copy another player's account folder to make it work.
 
-The two custom addons are **DruidMinimal** (reversible UI/configuration helper) and **TwitchEmoteToast** (guild/party emote popups). The locally patched addons are **ForeverReminder**, **HealKit**, **KeepOrSell** and **StatsTrimmer**. Generic addon updaters can overwrite those patches; use the [maintenance procedure](docs/MAINTENANCE.md).
+The two custom addons are **DruidMinimal** (reversible UI/configuration helper) and **TwitchEmoteToast** (guild/party emote popups). The locally patched addons are **ForeverReminder**, **HealKit**, **KeepOrSell**, **LayerSwap** and **StatsTrimmer**. Generic addon updaters can overwrite those patches; use the [maintenance procedure](docs/MAINTENANCE.md).
 
 RestedXP is optional and **excluded from Git**, including its downloaded archive. Install it separately from your own authorized download. Existing local files are preserved. Removing files from the current tree does not remove copies from earlier Git commits; the old history also contains account settings removed on November 29. History cleanup is a separate operation and has not been performed.
 

@@ -1,5 +1,13 @@
 # Collection validation
 
+## LayerSwap requests — 1.2.0, 2026-12-02
+
+**83 simulated behavior checks passed** using the installed request wrappers, button-state function, event-message function and complete main event handler. Coverage includes alive/dead/ghost/in-combat/just-out-of-combat requests and guild requests; enabled panel/mini buttons; incoming host invites; preservation of pending searches, queued player chat, deferred guild requests and open invites on combat/death/revival events. Flight, zone limits, group/instance/unknown-layer/request cooldown UI checks and existing same-shard/friend invite handling remain covered. Invites are not automatically accepted by this patch.
+
+All **six LayerSwap Lua files** parse as Lua 5.1 and **eleven TOC references** resolve. Five hosting combat functions are byte-for-byte unchanged from the backup; their existing checkbox, pause and two-second rest pass behavior checks. Compared against the original 1.14.64 archive, file 9892900: `LayerSwap.lua`, both TOCs and new `LOCAL-CHANGES.md` differ. The refreshed collection comparison covers 55 folders: 50 original and five patched. Release records and snapshot hashes pass.
+
+The backup and offline harness are outside AddOns under `CodexBackups/LayerSwap-2026-12-02`. No SavedVariables were changed, no upstream version was installed and no remote push occurred. **`/reload` enables the behavior; a full restart refreshes TOC metadata.** Actual ghost/combat layer transfers remain unverified in-game and subject to WoW and the chosen host.
+
 ## Potion flashes — 1.1.0, 2026-12-01
 
 **54 simulated checks passed** for DruidMinimal's action-bar potion alerts. Coverage includes health/mana below, at and above 10%; separate colors and simultaneous shortages; real mana-pool queries in forms; carried/usable/off-cooldown requirements; shared/expired/disabled cooldowns; numeric and boolean cooldown-enabled results; item links, resolved item macros and action slots; replaced/hidden/removed buttons; death/taxi/restored-state suppression; zero mana capacity; native opacity curves for restricted combat values; animation reuse; and removal of only this helper's glows/timer. No item-use or keybinding action is invoked.

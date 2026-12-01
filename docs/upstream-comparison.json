@@ -23,12 +23,12 @@
     "upstreamFileCount": 87,
     "changes": []
   },
-  "DBM-Core": {
+  "DBM-Raids-Midnight": {
     "version": "12.1.26",
     "releaseFileId": 9840002,
     "projectId": 3358,
     "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
-    "upstreamFileCount": 405,
+    "upstreamFileCount": 22,
     "changes": []
   },
   "DBM-Lairs-Midnight": {
@@ -39,12 +39,12 @@
     "upstreamFileCount": 7,
     "changes": []
   },
-  "DBM-Brawlers": {
-    "version": "",
+  "DBM-Core": {
+    "version": "12.1.26",
     "releaseFileId": 9840002,
     "projectId": 3358,
     "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
-    "upstreamFileCount": 22,
+    "upstreamFileCount": 405,
     "changes": []
   },
   "DBM-VPVEM": {
@@ -55,20 +55,20 @@
     "upstreamFileCount": 453,
     "changes": []
   },
-  "DBM-Raids-Midnight": {
+  "DBM-GUI": {
     "version": "12.1.26",
+    "releaseFileId": 9840002,
+    "projectId": 3358,
+    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
+    "upstreamFileCount": 45,
+    "changes": []
+  },
+  "DBM-Brawlers": {
+    "version": "",
     "releaseFileId": 9840002,
     "projectId": 3358,
     "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
     "upstreamFileCount": 22,
-    "changes": []
-  },
-  "DBM-StatusBarTimers": {
-    "version": "12.1.26",
-    "releaseFileId": 9840002,
-    "projectId": 3358,
-    "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
-    "upstreamFileCount": 4,
     "changes": []
   },
   "DBM-Midnight": {
@@ -79,12 +79,12 @@
     "upstreamFileCount": 5,
     "changes": []
   },
-  "DBM-GUI": {
+  "DBM-StatusBarTimers": {
     "version": "12.1.26",
     "releaseFileId": 9840002,
     "projectId": 3358,
     "archiveSha256": "B66E4FE0F422674033C1D60C72F96A7300B7E224C24DC990E6670CA032BC76A3",
-    "upstreamFileCount": 45,
+    "upstreamFileCount": 4,
     "changes": []
   },
   "DeleteCheapestItem": {
@@ -95,12 +95,12 @@
     "upstreamFileCount": 20,
     "changes": []
   },
-  "Details_Compare2": {
-    "version": "",
+  "Details": {
+    "version": "#Details.20261124.15450.172",
     "releaseFileId": 9801507,
     "projectId": 61284,
     "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
-    "upstreamFileCount": 6,
+    "upstreamFileCount": 562,
     "changes": []
   },
   "Details_DataStorage": {
@@ -111,28 +111,12 @@
     "upstreamFileCount": 7,
     "changes": []
   },
-  "Details_EncounterDetails": {
+  "Details_Compare2": {
     "version": "",
     "releaseFileId": 9801507,
     "projectId": 61284,
     "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
-    "upstreamFileCount": 25,
-    "changes": []
-  },
-  "Details": {
-    "version": "#Details.20261124.15450.172",
-    "releaseFileId": 9801507,
-    "projectId": 61284,
-    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
-    "upstreamFileCount": 562,
-    "changes": []
-  },
-  "Details_Vanguard": {
-    "version": "",
-    "releaseFileId": 9801507,
-    "projectId": 61284,
-    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
-    "upstreamFileCount": 18,
+    "upstreamFileCount": 6,
     "changes": []
   },
   "Details_TinyThreat": {
@@ -143,12 +127,28 @@
     "upstreamFileCount": 21,
     "changes": []
   },
+  "Details_EncounterDetails": {
+    "version": "",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 25,
+    "changes": []
+  },
   "Details_RaidCheck": {
     "version": "",
     "releaseFileId": 9801507,
     "projectId": 61284,
     "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
     "upstreamFileCount": 20,
+    "changes": []
+  },
+  "Details_Vanguard": {
+    "version": "",
+    "releaseFileId": 9801507,
+    "projectId": 61284,
+    "archiveSha256": "FDFE05403FE0D275A10F669DBEB278E007C99108D302EAADB0DC18F4A93594A5",
+    "upstreamFileCount": 18,
     "changes": []
   },
   "Details_Streamer": {
@@ -326,7 +326,28 @@
     "projectId": 1710286,
     "archiveSha256": "627C0636ED768E8A5EC39A17BE56990659F917916DEC3E05B8CB39C068268552",
     "upstreamFileCount": 18,
-    "changes": []
+    "changes": [
+      {
+        "file": "LOCAL-CHANGES.md",
+        "status": "added",
+        "installedSha256": "C812692845E605ABD08FC564F1BA3523EFE138A35D5C78F71859149D64440498"
+      },
+      {
+        "file": "LayerSwap.lua",
+        "status": "modified",
+        "installedSha256": "FCE744DF52A21AFBF1F110148281A0F99D667FB1F9D7952AD41E81AF12E2907C"
+      },
+      {
+        "file": "LayerSwap.toc",
+        "status": "modified",
+        "installedSha256": "47CBD69C1FFF8D7FC9ECBC1050E99E1105FCF86CA3658A6E3219F8C8BF6D1E09"
+      },
+      {
+        "file": "LayerSwap_Classic.toc",
+        "status": "modified",
+        "installedSha256": "6024DCC1B7B20A63AF10F1F7CAFCF8A69F9D6284F500B7B13ADFA4DF78AA318A"
+      }
+    ]
   },
   "Leatrix_Maps": {
     "version": "1.60.38",

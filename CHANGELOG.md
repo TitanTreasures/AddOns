@@ -2,6 +2,20 @@
 
 The collection uses semantic versions starting with **1.0.0**. Earlier work below is reconstructed from the six existing Git commits, the custom addon guides and original-release comparisons. Those earlier dates were not numbered project releases. Upstream addon fixes are credited to their authors, not presented as custom features.
 
+## 1.2.0 — 2026-12-02
+
+### Changed
+
+- **LayerSwap 1.14.64-local.1:** removed the addon's dead/ghost and combat request blocks, including its six-second wait after combat. Swap and guild requests, the panel, mini bar, keybinds and slash commands share the revised behavior.
+- Death or combat no longer cancels a search, queued chat request or whisper burst, declines an open host invite, or rejects a new host invite because of the requester's state. No new automatic invite acceptance was added.
+- Preserved the optional hosting combat pause, host choice, group/instance/flight checks, known-layer requirement, request cooldowns, same-layer invite handling and zone limits. WoW still controls whether an invite or transfer succeeds.
+- Kept upstream 1.14.64; no upgrade or downgrade. Added local/upstream version metadata, a [patch guide](LayerSwap/LOCAL-CHANGES.md), original-archive comparison and manifest entry. Generic upstream updates can overwrite this patch.
+
+### Verification
+
+- All six LayerSwap Lua files parse as Lua 5.1; eleven TOC references resolve. **83 simulated checks pass** for dead/ghost/combat requests and UI, pending searches/chat/invites across state events, incoming invites, retained hosting settings and remaining limits. Five hosting functions match the original exactly. Release records and original-archive snapshot hashes pass.
+- Original addon backed up outside AddOns under `CodexBackups/LayerSwap-2026-12-02`; SavedVariables are preserved. **Run `/reload` to enable the behavior.** A full restart refreshes TOC version metadata. Actual ghost/combat transfers need live confirmation; no game reload, invite, death or transfer was triggered during verification.
+
 ## 1.1.0 — 2026-12-01
 
 ### Added

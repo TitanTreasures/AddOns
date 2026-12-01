@@ -1,5 +1,5 @@
 {
-  "projectVersion": "1.1.0",
+  "projectVersion": "1.2.0",
   "game": "WoW Forever 1.60.1",
   "interface": 16001,
   "checkedAt": "2026-12-01T13:06:57+00:00",
@@ -801,16 +801,37 @@
     },
     {
       "folder": "LayerSwap",
-      "version": "1.14.64",
+      "version": "1.14.64-local.1",
       "upstreamVersion": "1.14.64",
-      "classification": "original-release",
+      "classification": "locally-patched",
       "source": "https://www.curseforge.com/wow/addons/layer",
       "projectId": 1710286,
       "packageOwner": "LayerSwap",
       "baselineFileId": 9892900,
       "baselineSha256": "627C0636ED768E8A5EC39A17BE56990659F917916DEC3E05B8CB39C068268552",
-      "changedFiles": [],
-      "usage": "Original upstream behavior; no project source or special configuration changes identified.",
+      "changedFiles": [
+        {
+          "file": "LOCAL-CHANGES.md",
+          "status": "added",
+          "installedSha256": "C812692845E605ABD08FC564F1BA3523EFE138A35D5C78F71859149D64440498"
+        },
+        {
+          "file": "LayerSwap.lua",
+          "status": "modified",
+          "installedSha256": "FCE744DF52A21AFBF1F110148281A0F99D667FB1F9D7952AD41E81AF12E2907C"
+        },
+        {
+          "file": "LayerSwap.toc",
+          "status": "modified",
+          "installedSha256": "47CBD69C1FFF8D7FC9ECBC1050E99E1105FCF86CA3658A6E3219F8C8BF6D1E09"
+        },
+        {
+          "file": "LayerSwap_Classic.toc",
+          "status": "modified",
+          "installedSha256": "6024DCC1B7B20A63AF10F1F7CAFCF8A69F9D6284F500B7B13ADFA4DF78AA318A"
+        }
+      ],
+      "usage": "Local patch allows dead/ghost/combat requests and keeps pending requests/invites across those state changes; removes the six-second requester wait. Optional hosting pause and other game/group/zone/rate limits remain.",
       "latestCompatibleRelease": {
         "id": 9940103,
         "displayName": "LayerSwap-1.14.67",
@@ -818,7 +839,8 @@
         "projectId": 1710286
       },
       "firstEligibleAt": "2026-12-07T23:16:05.213000+00:00",
-      "updateDecision": "Hold: newest compatible release is under seven full days old. No feedback-based approval or installation."
+      "updateDecision": "Hold: newest compatible release is under seven full days old. No feedback-based approval or installation.",
+      "localPatchDate": "2026-12-02"
     },
     {
       "folder": "Leatrix_Maps",

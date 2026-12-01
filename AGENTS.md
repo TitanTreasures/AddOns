@@ -16,7 +16,7 @@ Follow the workspace's existing addon instructions: inspect installed code first
 - A candidate must be a stable release and have been publicly available for at least **7 complete days**, using its upload timestamp in UTC. Do not install alpha, beta, release candidates or a newer release merely to get a fix. Do not downgrade already installed versions to satisfy the age rule.
 - Before installing an eligible candidate, read its changelog, recent bug reports and comments (including author replies). Record exact URLs, release timestamp, date checked, relevant reports and disposition in a dated `docs/UPDATE-AUDIT-YYYY-MM-DD.md`. Age and a release label alone do not prove stability. If comments/issues cannot be inspected or a relevant regression is unresolved, hold and explain it; do not claim verification.
 - Download to staging outside AddOns. Compare the currently installed package with its exact original archive, preserve/reapply the documented local patches, and check dependency compatibility. Back up the entire affected package and preserve all SavedVariables.
-- Validate syntax/references and meaningful affected behavior before installing; document unverified live behavior. Never let a generic updater silently overwrite the four local forks.
+- Validate syntax/references and meaningful affected behavior before installing; document unverified live behavior. Never let a generic updater silently overwrite the local forks listed in `docs/ADDONS.md`.
 - Treat TradeSkillMaster AppHelper as Desktop App managed. Preserve its generated price data; do not replace it with an empty distribution file.
 
 ## Sharing

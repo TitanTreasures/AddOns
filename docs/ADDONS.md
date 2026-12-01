@@ -1,8 +1,8 @@
 # Addon differences from the default releases
 
-Snapshot for collection **1.1.0**, 2026-12-01. Every installed folder is listed below, including bundled companions. **Original** means its complete installed folder was compared with the exact publisher archive, normalizing text line endings only. It does not mean its personal SavedVariables are default. **Patched** identifies real source differences. The evidence includes exact file IDs and SHA-256 hashes in [upstream-comparison.json](upstream-comparison.json), and every textual difference in [upstream-changes.patch](upstream-changes.patch).
+Snapshot for collection **1.2.0**, 2026-12-02. Every installed folder is listed below, including bundled companions. **Original** means its complete installed folder was compared with the exact publisher archive, normalizing text line endings only. It does not mean its personal SavedVariables are default. **Patched** identifies real source differences. The evidence includes exact file IDs and SHA-256 hashes in [upstream-comparison.json](upstream-comparison.json), and every textual difference in [upstream-changes.patch](upstream-changes.patch).
 
-55 folders were compared: 51 original and four patched. Two addons are custom, one is Desktop managed without a verified public baseline, and RestedXP is excluded. No undiscovered custom behavior is inferred for an unverified addon.
+55 folders were compared: 50 original and 5 patched. Two addons are custom, one is Desktop managed without a verified public baseline, and RestedXP is excluded. No undiscovered custom behavior is inferred for an unverified addon.
 
 ## Custom addons
 
@@ -21,6 +21,7 @@ Since collection 1.1.0, DruidMinimal also flashes usable, carried standard heali
 | ForeverReminder 2.6.1-local.1 | New `Consumables.lua`; Core integration and row click; sixth settings tab and target labels; TOC module/version. Combined Balance/Resto bag reserve, low/near-AH alerts, recent Auctionator pricing and user-triggered shopping search. The original XP/rested/self-buff logic is retained. |
 | HealKit 1.17.3-local.1 | `BuffHelper.lua` adds per-character Gift preference for Quick Buff, including one target/outsider, suitable rank and reagent checks, with Mark fallback. TOC identifies local/upstream versions. |
 | KeepOrSell v0.26.0-local.1 | Profession rules include learned grey/unknown-difficulty recipes and upcoming/intermediate/gathering materials, preserve incomplete caches, and hold unscanned professions. Classification adds review reasons for non-grey/uncertain vendor candidates; Baganator review group/tooltips; DruidMinimal classification/price/readiness bridge; Scrap review/protection hook, including explicit junk marks. TOC loads bridge and advertises protection revision 2. |
+| LayerSwap 1.14.64-local.1 | Removes dead/ghost/combat request restrictions and the six-second wait, pending-request cancellation and state-based invite declines. Request/UI/event/invite paths agree; optional hosting combat pause and existing group/zone/rate limits remain. Both TOCs and session log identify the local version. See [patch details](../LayerSwap/LOCAL-CHANGES.md). |
 | StatsTrimmer 0.7.1-local.1 | Custom default combat palette instead of all green; separate equipment colors for Stamina, Intellect, Strength, Agility, Spirit and Armor; exact localized name/value matching while preserving wording; live tooltip refresh after a color change; corrected sample preview; local/upstream TOC versions. |
 
 An upstream package replacement can erase these patches. Preserve the differences and verify them against each new original release rather than copying old files blindly.
@@ -64,7 +65,7 @@ An upstream package replacement can erase these patches. Preserve the difference
 | GlowingBars | 4.5.1 | Original | Original upstream behavior; no project source or special configuration changes identified. |
 | HealKit | 1.17.3-local.1 | Patched | Local Gift preference in Quick Buff; frame appearance, mouse bindings and outsider target frame are configured by DruidMinimal. |
 | KeepOrSell | v0.26.0-local.1 | Patched | Local profession/recipe safeguards, non-grey review classification, bag groups/tooltips and DruidMinimal bridge; explicit Scrap junk marks bypass review unless protected. |
-| LayerSwap | 1.14.64 | Original | Original upstream behavior; no project source or special configuration changes identified. |
+| LayerSwap | 1.14.64-local.1 | Patched | Local patch allows dead/ghost/combat requests and keeps pending requests/invites across those state changes; removes the six-second requester wait. Optional hosting pause and other game/group/zone/rate limits remain. |
 | Leatrix_Maps | 1.60.38 | Original | Original source. Personal preset keeps its simple map frame and disables overlapping ElvUI map styling. |
 | Leatrix_Plus | 1.60.38 | Original | Original upstream behavior; no project source or special configuration changes identified. |
 | Leatrix_Sounds | 1.60.38 | Original | Original upstream behavior; no project source or special configuration changes identified. |

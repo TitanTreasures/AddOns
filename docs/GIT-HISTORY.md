@@ -127,3 +127,7 @@ New version/release records; FishMate replacement; consumable module; completed 
 ## 1.1.0 working changes — 2026-12-01
 
 DruidMinimal 3.2.0 adds red healing-potion button flashes below 10% health and blue mana-potion flashes below 10% mana, with availability/cooldown checks and cleanup. The implementation is in the custom preset's existing `Features.lua`; Glowing Bars remains unchanged. Version, patch notes and inventory records were updated. These changes remain local until committed/pushed.
+
+## 1.2.0 working changes — 2026-12-02
+
+LayerSwap 1.14.64-local.1 removes the requester dead/ghost/combat checks and six-second post-combat delay, including search cancellation and invite rejection on those state changes. Hosting preferences and remaining group/zone/rate limits are preserved. No upstream release was installed. Version, patch notes, inventory and exact original-archive comparison records were updated. These changes remain local until committed/pushed.
