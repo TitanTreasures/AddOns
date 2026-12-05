@@ -1,5 +1,5 @@
 {
-  "projectVersion": "1.2.0",
+  "projectVersion": "1.3.1",
   "game": "WoW Forever 1.60.1",
   "interface": 16001,
   "checkedAt": "2026-12-01T13:06:57+00:00",
@@ -433,8 +433,8 @@
     },
     {
       "folder": "DruidMinimal",
-      "version": "3.2.0",
-      "upstreamVersion": "3.2.0",
+      "version": "3.2.1",
+      "upstreamVersion": "3.2.1",
       "classification": "custom",
       "source": "https://github.com/TitanTreasures/AddOns",
       "projectId": null,
@@ -442,7 +442,7 @@
       "baselineFileId": null,
       "baselineSha256": null,
       "changedFiles": [],
-      "usage": "Custom reversible ElvUI/HealKit setup with bars, macros, accessibility, bags/vendor review, map/chat/minimap/reminder integration and usable potion button flashes below 10% health/mana. Restricted to Cedric Twigory.",
+      "usage": "Custom reversible ElvUI/HealKit setup with bars, macros, accessibility, bags/vendor review, map/chat/minimap/reminder integration, usable potion button flashes below 10% health/mana and a one-time migration enabling allied player/NPC health nameplates. Restricted to Cedric Twigory.",
       "latestCompatibleRelease": null,
       "firstEligibleAt": null,
       "updateDecision": "Project maintained; no upstream update."
@@ -865,16 +865,27 @@
     },
     {
       "folder": "Leatrix_Plus",
-      "version": "1.60.38",
+      "version": "1.60.38-local.1",
       "upstreamVersion": "1.60.38",
-      "classification": "original-release",
+      "classification": "locally-patched",
       "source": "https://www.curseforge.com/wow/addons/leatrix-plus",
       "projectId": 94855,
       "packageOwner": "Leatrix_Plus",
       "baselineFileId": 9820759,
       "baselineSha256": "E6162617AB6B9E170BBE9E07D2FFC09A1478A056847BED2E159BA809A638E47B",
-      "changedFiles": [],
-      "usage": "Original upstream behavior; no project source or special configuration changes identified.",
+      "changedFiles": [
+        {
+          "file": "Leatrix_Plus.lua",
+          "status": "modified",
+          "installedSha256": "B2E2AE4D830743360447B20CBEB3D302B2C7A52DF6EF1CDE584D414DE86EFCCB"
+        },
+        {
+          "file": "Leatrix_Plus.toc",
+          "status": "modified",
+          "installedSha256": "6591195BD673C3E444F68752F12B115C6FFA93A376DDFE3834A15E30AC20A9F0"
+        }
+      ],
+      "usage": "Local one-time Cedric Twigory migration enables the existing flight-time feature before module initialization. Saves the old choice, preserves position/style/speech/contribution preferences and respects later manual toggles. Native route data, Hyjal coverage and Frequent Flier correction unchanged.",
       "latestCompatibleRelease": {
         "id": 9820759,
         "displayName": "1.60.38-forever",
@@ -882,7 +893,7 @@
         "projectId": 94855
       },
       "firstEligibleAt": null,
-      "updateDecision": "Keep: current original package is the latest compatible release; no upgrade."
+      "updateDecision": "Keep upstream 1.60.38; local activation fix only, no publisher upgrade. Preserve this local patch when updating."
     },
     {
       "folder": "Leatrix_Sounds",

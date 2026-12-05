@@ -7,9 +7,6 @@ local Stock = {}
 ns.Consumables = Stock
 
 Stock.groups = {
-    { key = "speed", label = L["Swiftness Potions"], target = 20, stack = true, items = {
-        { id = 2459, name = "Swiftness Potion", level = 5 },
-    } },
     { key = "mana", label = L["Mana potions"], target = 20, value = true, items = {
         { id = 13443, name = "Superior Mana Potion", level = 41, amount = 1200 },
         { id = 13444, name = "Major Mana Potion", level = 49, amount = 1800 },

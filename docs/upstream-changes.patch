@@ -1296,3 +1296,18 @@
  TooltipDataProcessor.AddLinePreCall(Enum.TooltipDataLineType.ItemSpellTriggerOnUse, ReplaceUseLine)
  
  -- How many lines each tooltip had right after its data was processed, other addons' tooltip post-calls
+--- upstream/Leatrix_Plus/Leatrix_Plus.lua
++++ project/Leatrix_Plus/Leatrix_Plus.lua
+@@ -21446,0 +21447,6 @@
++			-- Enable the requested timer once, before the flight module reads its settings.
++			if LeaPlusLC.ElvUI and LeaPlusLC.ElvUI.mynameRealm == "Cedric Twigory" and not LeaPlusDB.LocalFlightTimerConfigured then
++				LeaPlusDB.LocalFlightTimerBackup = LeaPlusLC["ShowFlightTimes"]
++				LeaPlusLC["ShowFlightTimes"], LeaPlusDB["ShowFlightTimes"] = "On", "On"
++				LeaPlusDB.LocalFlightTimerConfigured = true
++			end
+--- upstream/Leatrix_Plus/Leatrix_Plus.toc
++++ project/Leatrix_Plus/Leatrix_Plus.toc
+@@ -6 +6,2 @@
+-## Version: 1.60.38
++## Version: 1.60.38-local.1
++## X-Upstream-Version: 1.60.38

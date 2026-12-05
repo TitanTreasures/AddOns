@@ -14,7 +14,7 @@ Check the author's official release list for **Forever 1.60.1**. Choose the newe
 
 For an age-eligible upgrade, inspect recent comments and open/closed bug reports, not just download counts. Identify the reported client, candidate version, symptoms and any author fix. A relevant unresolved regression or inaccessible feedback means **hold**, not “stable.” Do not silently roll forward to a too-new hotfix.
 
-Record publisher URLs, exact file IDs, versions, dates, feedback evidence, decisions, checks and backups in a dated update audit. Download originals to `CodexBackups` outside AddOns. Compare both old and new originals with the installed addon, then reapply each intentional project patch. The five local forks are ForeverReminder, HealKit, KeepOrSell, LayerSwap and StatsTrimmer. Their current exact differences are saved as `upstream-changes.patch`; this is evidence, not a patch to apply blindly across versions.
+Record publisher URLs, exact file IDs, versions, dates, feedback evidence, decisions, checks and backups in a dated update audit. Download originals to `CodexBackups` outside AddOns. Compare both old and new originals with the installed addon, then reapply each intentional project patch. The six local forks are ForeverReminder, HealKit, KeepOrSell, LayerSwap, Leatrix Plus and StatsTrimmer. Their current exact differences are saved as `upstream-changes.patch`; this is evidence, not a patch to apply blindly across versions.
 
 Close WoW before replacing a whole package. Keep saved data and all companions; reject unexpected directories, path traversal and incompatible TOCs. Validate the installed result before removing staging/backups. Test in game after the required restart. Do not claim a bug-free release from absence of visible reports.
 

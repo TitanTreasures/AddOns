@@ -129,6 +129,32 @@ end
 function ns.ApplyRuntime()
     if not enabled() or InCombatLockdown() then return end
     local db = DruidMinimalDB
+    if not db.friendlyNameplatesConfigured then
+        if not db.friendlyNameplatesBackup then db.friendlyNameplatesBackup = copy(E.db.nameplates) end
+        ns.ConfigureFriendlyNameplates(E)
+        for _, name in ipairs({ "nameplateShowFriends", "nameplateShowOnlyNameForFriendlyPlayerUnits", "nameplateShowFriendlyNPCs" }) do
+            C_CVar.SetCVar(name, ns.cvars[name])
+        end
+        local plates = E:GetModule("NamePlates")
+        plates:SetCVars()
+        plates:ConfigureAll()
+        db.friendlyNameplatesConfigured = true
+    end
+    if not db.healthValuesConfigured then
+        for _, name in ipairs({ "player", "target", "focus", "targettarget", "boss" }) do
+            local unit = E.db.unitframe.units[name]
+            if unit then
+                local small = name == "focus" or name == "targettarget"
+                unit.health.text_format = small and "[health:current:shortvalue]" or "[health:current:shortvalue] | [perhp]%"
+            end
+        end
+        for _, layout in pairs(HK.db.layouts) do layout.healthText = "both" end
+        HK.db.healthText = "both"
+        HK:Layout()
+        E:GetModule("UnitFrames"):Update_AllFrames()
+        db.healthValuesConfigured = true
+    end
+
     if not db.autoRepairConfigured then
         db.autoRepairBackup = { value = E.db.general.autoRepair }
         E.db.general.autoRepair = "PLAYER"
@@ -237,6 +263,8 @@ function ns.StopRuntime(engine, kit)
     active = false
     ns.StopPotionAlerts()
     local db = DruidMinimalDB
+    db.friendlyNameplatesConfigured = nil
+    db.healthValuesConfigured = nil
     for key, saved in pairs(db.giftBuffBackup or {}) do
         local binding = HK.cdb.binds[key]
         if binding and binding.kind == "spell" and binding.name == "Gift of the Wild" then

@@ -539,7 +539,7 @@ local function BuildStock(x, y)
     y = AddCheck(x, y, T["Track my Balance / Restoration supplies"], nil,
         enabled, function(v) db.stock.enabled = v; core.Changed() end)
     y = AddHint(x, y, T["Only warns at low stock, or near an auction house when below target. Bags only; bank and mail do not count."])
-    y = AddHint(x, y, T["Right-hand numbers are restock targets. Swiftness defaults to one full stack. Hover the reminder for the shopping list."])
+    y = AddHint(x, y, T["Right-hand numbers are restock targets. Hover the reminder for the shopping list."])
     y = AddSlider(x, y, T["Low-stock threshold"], nil, 5, 75, 5,
         function(v) return format("%d %%", v) end,
         function() return db.stock.warnPercent end, function(v) db.stock.warnPercent = floor(v + 0.5); core.Changed() end)

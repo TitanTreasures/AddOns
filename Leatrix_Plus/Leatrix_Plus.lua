@@ -21444,6 +21444,12 @@
 		end
 
 		if event == "PLAYER_LOGIN" then
+			-- Enable the requested timer once, before the flight module reads its settings.
+			if LeaPlusLC.ElvUI and LeaPlusLC.ElvUI.mynameRealm == "Cedric Twigory" and not LeaPlusDB.LocalFlightTimerConfigured then
+				LeaPlusDB.LocalFlightTimerBackup = LeaPlusLC["ShowFlightTimes"]
+				LeaPlusLC["ShowFlightTimes"], LeaPlusDB["ShowFlightTimes"] = "On", "On"
+				LeaPlusDB.LocalFlightTimerConfigured = true
+			end
 			LeaPlusLC:Player()
 			collectgarbage()
 			return

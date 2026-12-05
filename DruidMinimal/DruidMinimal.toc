@@ -2,7 +2,7 @@
 ## Title: Druid Minimal
 ## Notes: Cedric's reversible ElvUI and HealKit dungeon/raid setup. /druidui
 ## Author: Local configuration
-## Version: 3.2.0
+## Version: 3.2.2
 ## Dependencies: ElvUI, HealKit
 ## OptionalDeps: Details, Leatrix_Maps, Questie, ForeverReminder, Syndicator, Baganator, Scrap, KeepOrSell, BetterFishing, FishMate
 ## SavedVariablesPerCharacter: DruidMinimalDB
@@ -14,4 +14,5 @@ Features.lua
 VendorReview.lua
 Inventory.lua
 Fishing.lua
+PostalClasp.lua
 Setup.lua

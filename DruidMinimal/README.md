@@ -1,5 +1,15 @@
 # Druid Minimal 3
 
+## Allied health bars and flight timer — collection 1.3.1 (3 December 2026)
+
+DruidMinimal **3.2.1** enables friendly player and NPC nameplates with health bars. It removes the previous names-only setting and disables combat/environment visibility overrides. The existing character's settings migrate once outside combat; the previous nameplate table is copied to `DruidMinimalDB.friendlyNameplatesBackup`. Later manual choices survive ordinary runtime refreshes. Applying the full preset explicitly enables the bars; the existing original-profile and CVar restoration remains available through `/druidui restore`.
+
+The installed **Leatrix Plus 1.60.38-local.1** now enables **Show flight times** once for Cedric Twigory, before its flight module initializes. The previous choice is saved in `LeaPlusDB.LocalFlightTimerBackup`; position, style, speech/contribution preferences and later manual toggles are preserved. The native countdown and flight-map tooltip estimates use the publisher's existing route data, including Hyjal. Routes with no recorded/variable duration still cannot supply a reliable countdown; no flight time was invented. Timer settings remain available in `/ltp` under Show flight times.
+
+**Run `/reload` once.** The timer begins on the next flight; allied bars apply after initialization and outside combat. ManaScope has been removed separately at the user's request, with its folder backed up outside AddOns and SavedVariables preserved. No new addon or full restart is required; a full restart refreshes TOC version labels.
+
+Changed source files: `Layout.lua`, `Features.lua`, `DruidMinimal.toc`, `Leatrix_Plus/Leatrix_Plus.lua` and `Leatrix_Plus/Leatrix_Plus.toc`. Documentation, manifest and exact-publisher comparison records were refreshed. Originals are under `CodexBackups/FlightTimers-ManaScope-removal-2026-12-03`. No existing saved-variable file was edited on disk. Fifteen Lua files and sixteen TOC references pass validation; nineteen simulated configuration/migration checks pass. Live rendering and an actual flight remain unverified because the computer-use connection failed.
+
 ## Potion flashes — collection 1.1.0 (1 December 2026)
 
 DruidMinimal **3.2.0** flashes your visible healing-potion buttons **red below 10% health**, and mana-potion buttons **blue below 10% mana**. Put the potions on a visible ElvUI action bar. Standard healing/mana potion tiers and item macros resolved by WoW are supported. Mana is checked from your mana pool even in a form that displays rage or energy; a potion still needs to be usable in your current state.

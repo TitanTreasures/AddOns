@@ -363,7 +363,18 @@
     "projectId": 94855,
     "archiveSha256": "E6162617AB6B9E170BBE9E07D2FFC09A1478A056847BED2E159BA809A638E47B",
     "upstreamFileCount": 13,
-    "changes": []
+    "changes": [
+      {
+        "file": "Leatrix_Plus.lua",
+        "status": "modified",
+        "installedSha256": "B2E2AE4D830743360447B20CBEB3D302B2C7A52DF6EF1CDE584D414DE86EFCCB"
+      },
+      {
+        "file": "Leatrix_Plus.toc",
+        "status": "modified",
+        "installedSha256": "6591195BD673C3E444F68752F12B115C6FFA93A376DDFE3834A15E30AC20A9F0"
+      }
+    ]
   },
   "Leatrix_Sounds": {
     "version": "1.60.38",

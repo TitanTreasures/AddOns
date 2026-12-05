@@ -3,7 +3,8 @@
 ## Title: Leatrix Plus
 ## Notes: curseforge.com/wow/addons/leatrix-plus
 
-## Version: 1.60.38
+## Version: 1.60.38-local.1
+## X-Upstream-Version: 1.60.38
 ## Author: Leatrix
 ## SavedVariables: LeaPlusDB
 ## LoadSavedVariablesFirst: true

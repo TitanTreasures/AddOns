@@ -2,7 +2,7 @@ local _, ns = ...
 
 ns.profile = "Druid Minimal - PvE"
 ns.keys = { "1", "2", "3", "4", "5", "Q", "E", "R", "F" }
-ns.cvars = { nameplateShowFriends = "0", nameplateShowEnemies = "1", countdownForCooldowns = "1", questLogOpen = "0", miniWorldMap = "1", nameplateShowOnlyNameForFriendlyPlayerUnits = "1", nameplateShowFriendlyNPCs = "0" }
+ns.cvars = { nameplateShowFriends = "1", nameplateShowEnemies = "1", countdownForCooldowns = "1", questLogOpen = "0", miniWorldMap = "1", nameplateShowOnlyNameForFriendlyPlayerUnits = "0", nameplateShowFriendlyNPCs = "1" }
 
 function ns.ConfigureProfile(E)
     local p = E.db
@@ -56,7 +56,7 @@ function ns.ConfigureProfile(E)
             f.power.text_format = name == "player" and "[power:current]" or ""
             f.health.attachTextTo = "Health"
             f.health.position = "RIGHT"
-            f.health.text_format = "[perhp]%"
+            f.health.text_format = small and "[health:current:shortvalue]" or "[health:current:shortvalue] | [perhp]%"
             f.name.attachTextTo = "Health"
             f.name.position = "LEFT"
             f.name.text_format = "[name:short]"
@@ -147,7 +147,7 @@ function ns.ConfigureHealKit(HK)
         l.dispelSize = 22
         l.fontSize = 0
         l.trimBrightness = 0
-        l.healthText = "off"
+        l.healthText = "both"
         l.namePosition = "top"
         l.nameColor = "white"
         l.classColors = true
@@ -192,21 +192,27 @@ function ns.ConfigureHealKit(HK)
     if ns.HealKitFonts then ns.HealKitFonts() end
 end
 
-function ns.ConfigureAccessibility(E)
+function ns.ConfigureFriendlyNameplates(E)
     local p = E.db
-    ns.ApplyFonts(E)
-    p.general.objectiveFrameAutoHide = false
     p.nameplates.showFriendlyCombat = "DISABLED"
-    p.nameplates.visibility.showOnlyNames = true
-    p.nameplates.visibility.friendly.npcs = false
+    p.nameplates.visibility.showOnlyNames = false
+    p.nameplates.visibility.friendly.npcs = true
     p.nameplates.enviromentConditions.friendlyEnabled = false
     for _, key in ipairs({ "FRIENDLY_PLAYER", "FRIENDLY_NPC" }) do
         local unit = p.nameplates.units[key]
         if unit then
-            unit.enable = false
-            unit.health.enable = false
+            unit.enable = true
+            unit.nameOnly = false
+            unit.health.enable = true
         end
     end
+end
+
+function ns.ConfigureAccessibility(E)
+    local p = E.db
+    ns.ApplyFonts(E)
+    p.general.objectiveFrameAutoHide = false
+    ns.ConfigureFriendlyNameplates(E)
     E.private.auras.enable, E.private.auras.disableBlizzard = true, true
     p.unitframe.units.player.buffs.enable = false
     p.unitframe.units.player.debuffs.enable = false

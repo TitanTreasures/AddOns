@@ -1,16 +1,18 @@
 # Addon differences from the default releases
 
-Snapshot for collection **1.2.0**, 2026-12-02. Every installed folder is listed below, including bundled companions. **Original** means its complete installed folder was compared with the exact publisher archive, normalizing text line endings only. It does not mean its personal SavedVariables are default. **Patched** identifies real source differences. The evidence includes exact file IDs and SHA-256 hashes in [upstream-comparison.json](upstream-comparison.json), and every textual difference in [upstream-changes.patch](upstream-changes.patch).
+Snapshot for collection **1.3.1**, 2026-12-03. ManaScope has been removed; Leatrix Plus now has a local activation fix. Known pre-existing inventory/hash drift is recorded in the 1.3.0 changelog. **Original** means its complete installed folder was compared with the exact publisher archive, normalizing text line endings only. It does not mean its personal SavedVariables are default. **Patched** identifies real source differences. The evidence includes exact file IDs and SHA-256 hashes in [upstream-comparison.json](upstream-comparison.json), and every textual difference in [upstream-changes.patch](upstream-changes.patch).
 
-55 folders were compared: 50 original and 5 patched. Two addons are custom, one is Desktop managed without a verified public baseline, and RestedXP is excluded. No undiscovered custom behavior is inferred for an unverified addon.
+The publisher baseline covers 55 folders: 49 original and 6 patched after the Leatrix Plus activation fix. Two addons are custom, one is Desktop managed without a verified public baseline, and RestedXP is excluded. No undiscovered custom behavior is inferred for an unverified addon.
 
 ## Custom addons
 
-**DruidMinimal 3.2.0** is the configuration addon created for this project. It backs up and applies a separate personal ElvUI profile and related addon settings; it does not replace ElvUI or HealKit. It currently only runs for **Cedric Twigory**. Other players can use the collection without applying that personal preset. Its [full guide](../DruidMinimal/README.md), [inventory guide](../DruidMinimal/Inventory-README.md), and [fishing guide](../DruidMinimal/Fishing-README.md) describe all controls, backups and restoration.
+**DruidMinimal 3.2.1** is the configuration addon created for this project. It backs up and applies a separate personal ElvUI profile and related addon settings; it does not replace ElvUI or HealKit. It currently only runs for **Cedric Twigory**. Other players can use the collection without applying that personal preset. Its [full guide](../DruidMinimal/README.md), [inventory guide](../DruidMinimal/Inventory-README.md), and [fishing guide](../DruidMinimal/Fishing-README.md) describe all controls, backups and restoration.
 
 Its additions include readable text/key labels and HoT timers; compact solo-visible HealKit/outsider frames and preserved click healing; Balance/Restoration action rows and explicit Balance layout; form/mount/mouseover macros and scroll controls; separate damage/healing meters; map/sidebar, tracker and duplicate-aura adjustments; Party/loot chat; minimap time/free slots; addon-icon visibility; reminder placement; ready-only profession cooldowns; protected bag groups and individually reviewed vendor stacks. These are configuration changes to otherwise original upstream addons unless a patch is explicitly listed below. DruidMinimal retains the old fishing undo while recognizing FishMate.
 
 Since collection 1.1.0, DruidMinimal also flashes usable, carried standard healing-potion buttons red below 10% health and mana-potion buttons blue below 10% mana. It checks the mana pool in druid forms, respects shared potion cooldowns, supports item macros resolved by WoW and clears its own glows on recovery, unavailability or preset restoration. It does not move actions, change bindings or use items. Glowing Bars remains original source.
+
+Since collection 1.3.1, DruidMinimal enables allied player/NPC health nameplates once outside combat, with a saved copy of the previous nameplate table, and keeps them enabled when the preset is explicitly applied. It removes the previous names-only setting and context/combat hiding without repeatedly overwriting later manual edits. Leatrix Plus's separate local patch enables its existing flight timer once before initialization; see [the guide](../DruidMinimal/README.md).
 
 **TwitchEmoteToast 1.0.0** was created for this project. It displays the first recognized guild/party/instance-party emote for three seconds with sender name, animation, fade and rate/repeat limits. Position and enabled state are per character. `/emotetoast test` is a local preview. It reads the original TwitchEmotes dictionary; it sends no chat. See [its guide](../TwitchEmoteToast/README.md).
 
@@ -21,6 +23,7 @@ Since collection 1.1.0, DruidMinimal also flashes usable, carried standard heali
 | ForeverReminder 2.6.1-local.1 | New `Consumables.lua`; Core integration and row click; sixth settings tab and target labels; TOC module/version. Combined Balance/Resto bag reserve, low/near-AH alerts, recent Auctionator pricing and user-triggered shopping search. The original XP/rested/self-buff logic is retained. |
 | HealKit 1.17.3-local.1 | `BuffHelper.lua` adds per-character Gift preference for Quick Buff, including one target/outsider, suitable rank and reagent checks, with Mark fallback. TOC identifies local/upstream versions. |
 | KeepOrSell v0.26.0-local.1 | Profession rules include learned grey/unknown-difficulty recipes and upcoming/intermediate/gathering materials, preserve incomplete caches, and hold unscanned professions. Classification adds review reasons for non-grey/uncertain vendor candidates; Baganator review group/tooltips; DruidMinimal classification/price/readiness bridge; Scrap review/protection hook, including explicit junk marks. TOC loads bridge and advertises protection revision 2. |
+| Leatrix Plus 1.60.38-local.1 | Enables Show flight times once for Cedric before module initialization, backs up the old choice and preserves timer preferences/later user edits. Route timing implementation/data unchanged; no upstream update. Both timer and allied health-bar changes load on `/reload`. |
 | LayerSwap 1.14.64-local.1 | Removes dead/ghost/combat request restrictions and the six-second wait, pending-request cancellation and state-based invite declines. Request/UI/event/invite paths agree; optional hosting combat pause and existing group/zone/rate limits remain. Both TOCs and session log identify the local version. See [patch details](../LayerSwap/LOCAL-CHANGES.md). |
 | StatsTrimmer 0.7.1-local.1 | Custom default combat palette instead of all green; separate equipment colors for Stamina, Intellect, Strength, Agility, Spirit and Armor; exact localized name/value matching while preserving wording; live tooltip refresh after a color change; corrected sample preview; local/upstream TOC versions. |
 
@@ -50,7 +53,7 @@ An upstream package replacement can erase these patches. Preserve the difference
 | Details_Streamer | (bundled) | Original | Original upstream behavior; no project source or special configuration changes identified. |
 | Details_TinyThreat | (bundled) | Original | Original upstream behavior; no project source or special configuration changes identified. |
 | Details_Vanguard | (bundled) | Original | Original upstream behavior; no project source or special configuration changes identified. |
-| DruidMinimal | 3.2.0 | Custom | Custom reversible ElvUI/HealKit setup with bars, macros, accessibility, bags/vendor review, map/chat/minimap/reminder integration and usable potion button flashes below 10% health/mana. Restricted to Cedric Twigory. |
+| DruidMinimal | 3.2.1 | Custom | Custom reversible ElvUI/HealKit setup with bars, macros, accessibility, bags/vendor review, map/chat/minimap/reminder integration, usable potion alerts and allied player/NPC health nameplates. Restricted to Cedric Twigory. |
 | EasyMarksForever | 0.1.11-rc1 | Original | Original upstream behavior; no project source or special configuration changes identified. |
 | ElvUI | v16.02 | Original | Original source. DruidMinimal creates a separate personal profile and applies layout, fonts, bars, map/chat/minimap and player-funded repair through settings. |
 | ElvUI_Libraries | v16.02 | Original | Original ElvUI shared libraries; no project behavior patch. |
@@ -67,7 +70,7 @@ An upstream package replacement can erase these patches. Preserve the difference
 | KeepOrSell | v0.26.0-local.1 | Patched | Local profession/recipe safeguards, non-grey review classification, bag groups/tooltips and DruidMinimal bridge; explicit Scrap junk marks bypass review unless protected. |
 | LayerSwap | 1.14.64-local.1 | Patched | Local patch allows dead/ghost/combat requests and keeps pending requests/invites across those state changes; removes the six-second requester wait. Optional hosting pause and other game/group/zone/rate limits remain. |
 | Leatrix_Maps | 1.60.38 | Original | Original source. Personal preset keeps its simple map frame and disables overlapping ElvUI map styling. |
-| Leatrix_Plus | 1.60.38 | Original | Original upstream behavior; no project source or special configuration changes identified. |
+| Leatrix_Plus | 1.60.38-local.1 | Patched | One-time flight-timer activation for Cedric; existing countdown, tooltip estimates and flight data preserved. |
 | Leatrix_Sounds | 1.60.38 | Original | Original upstream behavior; no project source or special configuration changes identified. |
 | LFGForever | 2.10.0 | Original | Original upstream behavior; no project source or special configuration changes identified. |
 | Lueur | 2.0.0 | Original | Original upstream behavior; no project source or special configuration changes identified. |
@@ -99,3 +102,8 @@ The earlier vendor policy required review even for explicit non-grey Scrap marks
 **BetterFishing 66** was an unmodified upstream addon configured through DruidMinimal, then replaced by FishMate on December 1. **GrindPilot** was an experimental custom addon removed at the user's request on November 30. Neither is in the current collection. Old local settings/backups were preserved outside AddOns.
 
 **TradeSkillMaster_AppHelper** stores Desktop App generated data. Its public baseline/latest release could not be verified; no claim that its source is original or modified by this project is made. **RestedXP** remains installed locally but is ignored/untracked, with no paid content included in these comparison artifacts.
+
+
+## Removed custom addon
+
+**ManaScope 1.0.0** was removed at the user's request on 2026-12-03. Its entire folder is outside AddOns under `CodexBackups/FlightTimers-ManaScope-removal-2026-12-03/ManaScope`; any SavedVariables are preserved. `/reload` unloads an already running copy.

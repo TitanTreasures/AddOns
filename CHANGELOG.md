@@ -2,6 +2,37 @@
 
 The collection uses semantic versions starting with **1.0.0**. Earlier work below is reconstructed from the six existing Git commits, the custom addon guides and original-release comparisons. Those earlier dates were not numbered project releases. Upstream addon fixes are credited to their authors, not presented as custom features.
 
+## 1.3.1 — 2026-12-03
+
+### Fixed
+
+- **Leatrix Plus 1.60.38-local.1:** the installed flight-time feature was disabled (`ShowFlightTimes = Off`). A one-time migration for Cedric Twigory enables its live countdown and taxi-map duration tooltips before the module initializes. It backs up the old choice and preserves bar placement/style, speech/contribution preferences and later manual toggles. Existing route data (including Hyjal), stop markers, Frequent Flier correction and timer logic are unchanged. No upstream release was installed.
+- **DruidMinimal 3.2.1:** enables friendly player/NPC health nameplates, removes names-only display and disables combat/environment overrides that could hide them. Applies the migration once, outside combat; saves the previous nameplate settings and preserves later manual edits. Applying the preset now keeps allied bars enabled. Original profile/CVar restore behavior remains in place.
+
+### Removed
+
+- **ManaScope 1.0.0**, at the user's request. Moved its entire folder outside AddOns into `CodexBackups/FlightTimers-ManaScope-removal-2026-12-03/ManaScope`; any SavedVariables are preserved. Removed its active manifest/inventory entries and commands from the installation guide.
+
+### Verification
+
+- **15 Lua files parse as Lua 5.1; 16 TOC references resolve; 19 simulated checks pass** for the activation order, character guard, preserved timer preferences/manual edits, friendly bar/CVar configuration, combat deferral, backups and one-time migration. The publisher flight module is unchanged. The exact Leatrix Plus publisher archive 9820759 and its SHA-256 were verified; only its Lua activation block and TOC differ. Refreshed that package's upstream comparison and patch only.
+- **Run `/reload` once**, outside combat if convenient. ManaScope unloads; allied health bars apply after initialization/out of combat; the timer starts on the next flight. A full restart is optional for refreshing TOC version labels. No flight, reload or live rendering was verified: the game-control connection failed with `unknown or expired node_repl continuation` during both initial capture and recovery.
+- Relevant sources, record files and Leatrix settings were backed up outside AddOns under `CodexBackups/FlightTimers-ManaScope-removal-2026-12-03`. No on-disk SavedVariables were edited while WoW was running. The collection checker still reports the same four pre-existing problems: unlisted `AtisHyjalGuide_RXP`, removed `ExplorersMap`, and two stale ForeverReminder file hashes. Unrelated sources and audit entries were preserved.
+
+## 1.3.0 — 2026-12-03
+
+### Added
+
+- **ManaScope 1.0.0**, a custom Forever 16001 addon: movable stats HUD beside chat; full/casting MP5, bonus healing and Nature/Arcane spell power; expanded caster overview; native gear/buff/talent sources; learned spell/rank costs and tooltip baseline comparisons; net MP5/Wisdom rank preview and an explicitly manual power/coefficient illustration.
+- Automatic per-character history of 50 combat segments, estimated cast-cost mana/second, damage/healing per mana, mana per 1,000 output and spell/rank spending breakdowns. Focus switches automatically for Balance/Restoration or manually for off-spec healing. Native meter output is matched to a new session ID after restrictions lift, without changing Details or resetting its data.
+- Marks unknown/recurring costs and interrupted fights; withholds ratios for incomplete or mismatched native segments. Does not use the restricted combat-log event. Preserves existing settings and all other addon sources. See [the guide](ManaScope/README.md) for calculation boundaries and commands.
+
+### Verification
+
+- Four ManaScope Lua files parse as Lua 5.1; four TOC references resolve. **44 offline simulated checks pass**, including full UI initialization with secret stats, preview input/Wisdom stacking guards, cost snapshots/free/failed casts, opening casts, hidden auras, delayed native output, exact session matching, recurring/unknown costs, partial reload/logout handling and bounded history. In-game rendering and combat behavior remain unverified.
+- **Fully exit and restart WoW** to discover the new addon. Later existing-Lua edits can use `/reload`. Original release-record files are backed up outside AddOns under `CodexBackups/ManaScope-2026-12-03`; no existing SavedVariables were changed.
+- The full release-record check was run. It remains blocked by pre-existing collection drift: unlisted `AtisHyjalGuide_RXP`, removed `ExplorersMap`, and modified `ForeverReminder/Consumables.lua` and `Options.lua` whose upstream-comparison hashes are stale. These conditions were present before this work; unrelated sources, publisher snapshots and purchased-guide tracking were not changed to conceal them.
+
 ## 1.2.0 — 2026-12-02
 
 ### Changed
